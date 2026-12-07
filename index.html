@@ -183,6 +183,37 @@ th{background:var(--bg);font-weight:700}
   #filters {gap:4px}
   #filters button {padding:8px}
 }
+.scene {margin:22px 0;padding:clamp(14px,3vw,22px);border:1px solid var(--line);border-radius:14px;background:var(--paper)}
+.lesson-content .scene h3 {margin:0 0 12px;font-size:19px}
+.scene-choices {display:flex;gap:5px;flex-wrap:wrap;margin-bottom:14px}
+.scene-choices button {padding:7px 11px;font-size:14px}
+.scene-choices [aria-pressed="true"] {color:var(--paper);background:var(--ink);border-color:var(--ink)}
+.scene-board {background:#20283a;color:#f6f6ef;border-radius:9px;padding:6px 12px;overflow:hidden}
+.scene-lane {display:grid;align-items:center;grid-template-columns:minmax(70px, .75fr) 2fr;gap:10px;padding:10px 0}
+.scene-lane + .scene-lane {border-top:1px solid #455066}
+.scene-lane>span {font-size:13px;color:#d0d9e4;overflow-wrap:anywhere}
+.scene-lane>div {display:flex;flex-wrap:wrap;gap:5px}
+.token {display:inline-block;background:#d9e9fb;color:#1f3040;padding:3px 7px;border-radius:4px;font-size:13px;line-height:1.55;overflow-wrap:anywhere;max-width:100%}
+.scene-lane:nth-child(2n) .token {background:#ffe1b6}
+.scene-lane:nth-child(3n) .token {background:#d8eba8}
+.lesson-content .scene-caption {font-size:14px;margin:12px 0 0;color:var(--muted)}
+.partition-strip {display:flex;height:22px;margin:12px 0 6px;overflow:hidden;border-radius:5px;background:var(--line)}
+.partition-strip i {min-width:0;transition:width .32s ease;background:var(--accent)}
+.partition-strip i:nth-child(even) {background:var(--green)}
+.partition-strip i:not([style*="width:0%"]) {box-shadow:inset -1px 0 var(--paper)}
+.lab-trace {display:grid;gap:8px;margin:12px 0;list-style:none;padding:0}
+.lab-trace li,.bill-line {display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.lab-trace li {border-bottom:1px solid var(--line);padding:4px 0;animation:trace-in .3s both;animation-delay:var(--delay)}
+.lab-trace code {font-size:14px}
+.bill-line {font-size:14px;margin:10px 0 2px;overflow-wrap:anywhere}
+.bill-fill {height:6px;background:var(--line);border-radius:4px;overflow:hidden}
+.bill-fill i {display:block;background:var(--green);height:100%;transform-origin:left;animation:grow-bar .32s ease-out}
+.iteration {margin:14px 0;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.iteration input {flex:1 1 140px;min-height:44px;accent-color:var(--accent)}
+.centroid-move {animation:move-center .38s ease-out}
+@keyframes grow-bar {from{transform:scaleX(0)}}
+@keyframes trace-in {from{transform:translateX(-6px);opacity:.45}}
+@keyframes move-center {from{transform:translate(var(--from-x),var(--from-y))}}
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after {animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
@@ -384,6 +415,129 @@ function lessonsPage(){return `<span class="eyebrow">CURRICULUM</span><h1>บท
 function renderFilters(){document.querySelectorAll('#filters button').forEach(b=>b.classList.toggle('selected',b.textContent===groupFilter))}
 function renderLessonGrid(){let q=searchTerm.trim().toLowerCase();let arr=lessons.map((l,i)=>({l,i})).filter(({l})=>(groupFilter==='ทั้งหมด'||l.group===groupFilter)&&`${l.title} ${l.desc} ${l.body.replace(/<[^>]*>/g,' ')}`.toLowerCase().includes(q));document.getElementById('lessonGrid').innerHTML=arr.length?arr.map(({l,i})=>card(l,i)).join(''):'<div class="empty">ไม่พบบทเรียนที่ตรงกับการค้นหา</div>'}
 function fmt(t){return `${String(Math.floor(t/60)).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`}
+// Each choice shows a small worked example. A repeated token represents the same
+// item across choices, so it can move between lanes when the grouping changes.
+const lessonScenes = [
+  {
+    title:'งานนี้ใช้ส่วนไหนของ Spark?',
+    choices:[
+      ['ตารางยอดขาย', [['ข้อมูล',['sales.csv']],['ประมวลผล',['Spark SQL']],['ผลลัพธ์',['ยอดรวมรายร้าน']]], 'ใช้ SQL รวมยอดขายตามร้านจากข้อมูลที่มีคอลัมน์ชัดเจน'],
+      ['เหตุการณ์สด', [['ข้อมูล',['คลิกเข้าเว็บ']],['ประมวลผล',['Structured Streaming']],['ผลลัพธ์',['จำนวนคลิกต่อช่วงเวลา']]], 'เหตุการณ์ทยอยเข้ามา ระบบอัปเดตจำนวนคลิกตามช่วงเวลาที่กำหนด'],
+      ['แบ่งกลุ่ม', [['ข้อมูล',['พฤติกรรมลูกค้า']],['ประมวลผล',['MLlib']],['ผลลัพธ์',['กลุ่มลูกค้า']]], 'K-Means ใน MLlib ใช้คุณลักษณะของลูกค้าเพื่อหากลุ่มที่คล้ายกัน']
+    ]
+  },{
+    title:'แบ่ง 6 พาร์ทิชันให้ Executor',
+    choices:[
+      ['1 Executor', [['Executor A',['P1','P2','P3','P4','P5','P6']]], 'เครื่องหมาย P แทนพาร์ทิชัน ในตัวอย่างนี้ Executor เดียวรับงานทั้งหกส่วน'],
+      ['2 Executors', [['Executor A',['P1','P3','P5']],['Executor B',['P2','P4','P6']]], 'ข้อมูลยังมีหกพาร์ทิชัน แต่ละ Executor รับสาม Task ในตัวอย่างนี้']
+    ]
+  },{
+    title:'ข้อมูลย้ายไปไหนตอน Shuffle?',
+    choices:[
+      ['ก่อนจัดกลุ่ม', [['พาร์ทิชัน 1',['A·1','B·2']],['พาร์ทิชัน 2',['B·3','A·4']]], 'ตัวอักษรคือคีย์ ตัวเลขคือรหัสแถว ตอนแรกแต่ละพาร์ทิชันมีคีย์ปะปนกัน'],
+      ['แบ่งตามคีย์', [['ปลายทาง A',['A·1','A·4']],['ปลายทาง B',['B·2','B·3']]], 'แถวที่มีคีย์เดียวกันมารวมที่ปลายทางเดียวกัน เพื่อให้คำนวณผลต่อคีย์ได้']
+    ]
+  },{
+    title:'ดูข้อมูลชุดเดียวผ่านสอง API',
+    choices:[
+      ['RDD', [['รายการ 1',["('ชา', 2)"]],['รายการ 2',["('กาแฟ', 3)"]]], 'ข้อมูลแต่ละรายการเป็น tuple โค้ด Python อ้างสมาชิกตามตำแหน่งได้'],
+      ['DataFrame', [['schema',['item: string','qty: int']],['item',['ชา','กาแฟ']],['qty',['2','3']]], 'ข้อมูลชุดเดิมมีชื่อคอลัมน์และชนิดข้อมูล จึงอ้าง qty ในคำสั่ง SQL ได้']
+    ]
+  },{
+    title:'อ่าน CSV แล้วได้ชนิดข้อมูลอะไร?',
+    choices:[
+      ['อ่านเป็นข้อความ', [['CSV',['qty,price','2,50']],['qty',['“2” · string']],['price',['“50” · string']]], 'เมื่อใช้ header=True แถวแรกจะเป็นชื่อคอลัมน์ ส่วนค่าจาก CSV ยังเป็นข้อความเมื่อไม่ระบุหรืออนุมานชนิด'],
+      ['ระบุ Schema', [['CSV',['qty,price','2,50']],['qty',['2 · int']],['price',['50 · double']]], 'เมื่อกำหนด qty เป็นจำนวนเต็มและ price เป็นทศนิยม จะนำสองคอลัมน์มาคูณกันได้ตามชนิดที่ตั้งไว้']
+    ]
+  },{
+    title:'คำสั่งไหนทำให้เห็นผลลัพธ์?',
+    choices:[
+      ['filter()', [['อินพุต',['2','7','9']],['แผน',['x > 5']],['เอาต์พุต',['รอ Action']]], 'filter() เพิ่มเงื่อนไขลงในแผน ยังไม่มีการขอแถวผลลัพธ์กลับมา'],
+      ['show()', [['อินพุต',['2','7','9']],['แผน',['x > 5','show()']],['เอาต์พุต',['7','9']]], 'show() ขอผลจากแผน แถวที่มากกว่า 5 จึงปรากฏ']
+    ]
+  },{
+    title:'กรองก่อนเรียง ลดงานได้เท่าไร?',
+    choices:[
+      ['เรียงก่อน', [['เข้า Sort',['8','3','6','1']],['หลัง Filter',['6','8']]], 'เรียงทั้งสี่แถวแล้วเก็บเฉพาะค่าที่มากกว่า 5'],
+      ['กรองก่อน', [['เข้า Sort',['8','6']],['หลัง Sort',['6','8']]], 'กรองก่อนเหลือสองแถวให้เรียง ได้ผลลัพธ์ 6 และ 8 เหมือนเดิม']
+    ]
+  },{
+    title:'ลองนับแถวกับนับค่าที่ไม่ซ้ำ',
+    choices:[
+      ['COUNT(*)', [['city',['น่าน','น่าน','ตรัง']],['ค่าที่นับ',['แถว 1','แถว 2','แถว 3']],['ผล',['3']]], 'COUNT(*) นับทุกแถว เมืองที่ซ้ำยังอยู่ในการนับ'],
+      ['COUNT(DISTINCT city)', [['city',['น่าน','น่าน','ตรัง']],['ค่าที่นับ',['น่าน','ตรัง']],['ผล',['2']]], 'เมืองที่ต่างกันมีสองชื่อ จึงได้น้อยกว่าจำนวนแถว']
+    ]
+  },{
+    title:'เลือกยอดสะสมของเขตตัวอย่าง',
+    choices:[
+      ['สองวัน', [['วันแรก',['10 ราย']],['วันที่สอง',['14 ราย']]], 'ข้อมูลสมมติของเขตเดียวกัน วันที่สองมียอดสะสมรวมวันแรกไว้แล้ว'],
+      ['แถวล่าสุด', [['วันที่สอง',['14 ราย']],['เพิ่มจากวันแรก',['4 ราย']]], 'ยอดสะสมล่าสุดคือ 14 ราย ส่วนยอดเพิ่มคำนวณจาก 14 − 10']
+    ]
+  },{
+    title:'สองรายการขาย เท่ากับกี่ธุรกรรม?',
+    choices:[
+      ['ใบเดียวกัน', [['Invoice A',['ชา 50','กาแฟ 70']],['Frequency',['1']],['Monetary',['120']]], 'สินค้าอยู่ในใบแจ้งหนี้เดียวกัน จึงนับหนึ่งธุรกรรม'],
+      ['แยกใบ', [['Invoice A',['ชา 50']],['Invoice B',['กาแฟ 70']],['Frequency',['2']],['Monetary',['120']]], 'แยกกาแฟไปอีกใบ จำนวนธุรกรรมเพิ่มเป็นสอง แต่ยอดซื้อรวมเท่าเดิม']
+    ]
+  },{
+    title:'K-Means ขยับจุดศูนย์กลางอย่างไร?',
+    choices:[
+      ['ตั้งต้น', [['จุดในกลุ่ม',['2','4','6']],['ศูนย์กลาง',['2']],['ระยะกำลังสองรวม',['20']]], 'ตัวอย่างหนึ่งมิติที่มีหนึ่งกลุ่ม เริ่มที่ 2 ได้ต้นทุน 0 + 4 + 16'],
+      ['หาค่าเฉลี่ย', [['จุดในกลุ่ม',['2','4','6']],['ศูนย์กลาง',['4']],['ระยะกำลังสองรวม',['8']]], 'ค่าเฉลี่ยของ 2, 4 และ 6 คือ 4 เมื่อย้ายศูนย์กลางมาอยู่ที่ 4 ต้นทุนลดเหลือ 4 + 0 + 4']
+    ]
+  },{
+    title:'ยอดใช้จ่ายเท่ากัน พฤติกรรมเหมือนกันไหม?',
+    choices:[
+      ['ลูกค้า ก', [['ประวัติซื้อ',['100','100','100','100']],['Frequency',['4 ครั้ง']],['Monetary',['400 บาท']]], 'ตัวอย่างนี้ซื้อบ่อย ยอดต่อครั้งต่ำ อาจลองเสนอสินค้าที่ต้องซื้อซ้ำ'],
+      ['ลูกค้า ข', [['ประวัติซื้อ',['400']],['Frequency',['1 ครั้ง']],['Monetary',['400 บาท']]], 'ยอดรวมเท่ากันแต่ซื้อครั้งเดียว ควรดูความล่าสุดของการซื้อก่อนวางแผนติดตาม']
+    ]
+  },{
+    title:'เลือกเครื่องมือให้พอดีกับข้อมูล',
+    choices:[
+      ['ไฟล์เล็ก', [['งาน',['CSV 5 MB']],['ทรัพยากร',['โน้ตบุ๊ก 1 เครื่อง']],['ทางเลือก',['pandas']]], 'ถ้าข้อมูลและผลระหว่างทางใส่ในหน่วยความจำได้ การทำงานบนเครื่องเดียวเริ่มได้ง่าย'],
+      ['หลายเทราไบต์', [['งาน',['Log 4 TB']],['ทรัพยากร',['คลัสเตอร์หลายเครื่อง']],['ทางเลือก',['PySpark']]], 'การแบ่งข้อมูลเป็นพาร์ทิชันเปิดให้หลายเครื่องช่วยกันประมวลผล']
+    ]
+  }
+];
+function sceneLanes(rows) {
+  return rows.map(([label,items]) => `<div class="scene-lane"><span>${esc(label)}</span><div>${items.map(item => `<b class="token">${esc(item)}</b>`).join('')}</div></div>`).join('');
+}
+function lessonDemo() {
+  const scene = lessonScenes[current];
+  const [,rows,caption] = scene.choices[0];
+  return `<section class="scene" aria-labelledby="sceneTitle">
+    <h3 id="sceneTitle">${scene.title}</h3>
+    <div class="scene-choices" role="group" aria-labelledby="sceneTitle">${scene.choices.map(([name],i) =>
+      `<button aria-pressed="${i===0}" onclick="switchScene(this,${i})">${esc(name)}</button>`).join('')}</div>
+    <div class="scene-board">${sceneLanes(rows)}</div>
+    <p class="scene-caption" aria-live="polite">${caption}</p></section>`;
+}
+function switchScene(button,choice) {
+  if (button.getAttribute('aria-pressed')==='true') return;
+  const scene = button.closest('.scene');
+  const board = scene.querySelector('.scene-board');
+  const [,rows,caption] = lessonScenes[current].choices[choice];
+  const animate = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const positions = new Map();
+  if (animate) {
+    for (const token of board.querySelectorAll('.token')) {
+      const key = token.textContent;
+      if (!positions.has(key)) positions.set(key,[]);
+      positions.get(key).push(token.getBoundingClientRect());
+    }
+  }
+  board.innerHTML = sceneLanes(rows);
+  scene.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+  scene.querySelector('.scene-caption').textContent = caption;
+  if (animate) {
+    for (const token of board.querySelectorAll('.token')) {
+      const prev = positions.get(token.textContent)?.shift();
+      const next = token.getBoundingClientRect();
+      const from = prev ? {transform:`translate(${prev.left-next.left}px,${prev.top-next.top}px)`} : {opacity:0,transform:'translateY(5px)'};
+      token.animate?.([from,{opacity:1,transform:'none'}],{duration:320,easing:'ease-out'});
+    }
+  }
+}
 function lessonPage(){let l=lessons[current];return `<button onclick="go('lessons')">← บทเรียนทั้งหมด</button><div style="margin-top:20px" class="lesson-top"><span class="eyebrow" style="margin:0">LESSON ${String(current+1).padStart(2,'0')} / ${lessons.length}</span><span class="pill">${l.group}</span><span class="pill">${l.time}</span></div><h1 class="lesson-title">${l.title}</h1><p class="lesson-intro">${l.desc}</p><div class="progress-row"><div class="track"><i style="width:${(current+1)/lessons.length*100}%"></i></div><small class="nowrap">บท ${current+1}/${lessons.length}</small></div><div class="lesson-layout"><article class="panel lesson-content">${l.body}<div class="source" style="margin-top:25px"><small>อ้างอิง: ${l.src==='PDF'?`<a href="${sources.pdf}" target="_blank" rel="noopener">PDF PySpark</a>`:l.src==='Transcript'?`<a href="${sources.transcript}" target="_blank" rel="noopener">Transcript</a>`:`<a href="${sources.pdf}" target="_blank" rel="noopener">PDF PySpark</a> · <a href="${sources.transcript}" target="_blank" rel="noopener">Transcript</a>`}${l.ts!==null?` · <a href="${sources.video}&t=${l.ts}s" target="_blank" rel="noopener">วิดีโอ ${fmt(l.ts)}</a>`:''}</small></div><p id="readingStatus" role="status" class="reading-status ${state.done.includes(current)?'done':''}">${state.done.includes(current)?'✓ เรียนจบบทนี้แล้ว':'ระบบจะบันทึกเมื่ออ่านถึงท้ายบท'}</p></article></div><div class="lesson-footer"><button ${current===0?'disabled':''} onclick="openLesson(${current-1})">← บทก่อนหน้า</button><button class="primary" onclick="${current===lessons.length-1?"go('quiz')":`openLesson(${current+1})`}">${current===lessons.length-1?'ทำแบบทดสอบ':'บทถัดไป'} →</button></div>`}
 function quizPage(){if(quiz.finished){let score=quiz.answers.reduce((s,x,i)=>s+(x===questions[i][2]),0);return `<span class="eyebrow">KNOWLEDGE CHECK / RESULT</span><h1>ผลการทดสอบ</h1><div class="panel" style="margin-top:18px"><small>คะแนนของคุณ</small><h1 style="color:var(--green);font-size:56px">${score}/${questions.length}</h1><p>${Math.round(score/questions.length*100)}% · คะแนนดีที่สุด ${state.best}/${questions.length}</p><div class="track"><i style="width:${score/questions.length*100}%"></i></div><p>${score===questions.length?'ตอบถูกครบทุกข้อ!': 'ทบทวนคำถามที่ตอบผิดเพื่อเสริมความเข้าใจ'}</p><button class="primary" onclick="resetQuiz()">ทำแบบทดสอบอีกครั้ง</button> <button onclick="go('lessons')">กลับไปเรียน</button></div><div class="sectionhead"><h2>ทบทวนคำตอบ</h2></div>${questions.map((q,i)=>`<div class="panel" style="margin-bottom:9px"><span class="pill ${quiz.answers[i]===q[2]?'done':''}">${quiz.answers[i]===q[2]?'✓ ถูก':'✕ ผิด'}</span><h3>${i+1}. ${q[0]}</h3><p class="muted">คำตอบคุณ: ${q[1][quiz.answers[i]]}</p><p>คำตอบที่ถูก: <strong>${q[1][q[2]]}</strong> — ${q[3]}</p><button onclick="openLesson(${q[4]})">ทบทวนบทที่ ${q[4]+1} →</button></div>`).join('')}`}
 let q=questions[quiz.i],answered=quiz.selected!==null,correct=quiz.selected===q[2];return `<span class="eyebrow">KNOWLEDGE CHECK</span><h1>ทดสอบความเข้าใจ</h1><p class="muted">${questions.length} ข้อ · ตอบแล้วดูเฉลยและคำอธิบายได้ทันที</p><section class="panel" style="margin-top:17px"><div class="quiz-meta"><small>ข้อ ${quiz.i+1} / ${questions.length}</small><small>ถูก ${quiz.answers.reduce((s,x,i)=>s+(x===questions[i][2]),0)} ข้อ</small></div><div class="track"><i style="width:${(quiz.i+(answered?1:0))/questions.length*100}%"></i></div><h2 style="margin:20px 0">${q[0]}</h2>${q[1].map((o,i)=>`<button class="quiz-option ${answered?(i===q[2]?'right':i===quiz.selected?'wrong':''):''}" ${answered?'disabled':''} onclick="answer(${i})">${['A','B','C','D'][i]}. ${o}</button>`).join('')}${answered?`<div class="quizfeedback"><strong style="color:${correct?'var(--green)':'var(--accent)'}">${correct?'✓ ถูกต้อง':'ยังไม่ถูกต้อง'}</strong><p>${q[3]}</p><button onclick="openLesson(${q[4]})">ทบทวนบทที่ ${q[4]+1}</button></div><div style="margin-top:15px;text-align:right"><button class="primary" onclick="nextQuiz()">${quiz.i===questions.length-1?'ดูผลคะแนน':'ข้อถัดไป'} →</button></div>`:''}</section><p class="mini muted">สามารถออกไปทบทวนบทเรียนแล้วกลับมาทำข้อเดิมได้ในระหว่างที่เปิดแอป</p>`}
@@ -391,15 +545,110 @@ function answer(i){if(quiz.selected!==null)return;quiz.selected=i;quiz.answers[q
 function nextQuiz(){if(quiz.selected===null)return;if(quiz.i===questions.length-1){quiz.finished=true;state.best=Math.max(state.best,quiz.answers.reduce((s,x,i)=>s+(x===questions[i][2]),0));store()}else{quiz.i++;quiz.selected=null}render();window.scrollTo({top:0,behavior:'instant'})}
 function resetQuiz(){quiz={i:0,answers:[],selected:null,finished:false};go('quiz')}
 function labPage(){return `<span class="eyebrow">INTERACTIVE LAB</span><h1>ห้องทดลอง Spark</h1><p class="muted">แบบจำลองเชิงแนวคิดและข้อมูลตัวอย่าง ไม่ใช่การรัน Spark Cluster จริง</p><div class="labtabs">${[['count','Distributed Count'],['lazy','Lazy Evaluation'],['rfm','RFM Calculator'],['kmeans','K-Means']].map(([p,t])=>`<button class="${lab===p?'selected':''}" onclick="lab='${p}';render()">${t}</button>`).join('')}</div><div id="labBody"></div>`}
-function renderLab(){let el=document.getElementById('labBody');if(!el)return;if(lab==='count'){el.innerHTML=`<section class="panel"><h2>แบ่งงานแล้วรวมผล</h2><p class="muted">เปลี่ยนจำนวนแถวและ Worker เพื่อดูว่าข้อมูลถูกแบ่งออกอย่างไร (สมมติหนึ่ง Partition ต่อ Worker)</p><div class="lab-controls"><label>จำนวนแถว: <strong id="rowLabel">${countRows.toLocaleString()}</strong><input aria-label="จำนวนแถว" type="range" min="100" max="10000" step="100" value="${countRows}" oninput="countRows=+this.value;updateCount()"></label><label>จำนวน Worker: <strong id="workerLabel">${countWorkers}</strong><input aria-label="จำนวน Worker" type="range" min="1" max="8" value="${countWorkers}" oninput="countWorkers=+this.value;updateCount()"></label></div><small>STAGE 1 · นับแต่ละ Partition</small><div id="workers" class="workers"></div><div class="flow"><span>Shuffle Write</span><b>→</b><span>Shuffle Read</span><b>→</b><span>Stage 2: Aggregate</span></div><div id="countResult" class="lab-result"></div>${note('แบบจำลองแสดงการแบ่งจำนวนข้อมูลเท่านั้น ไม่ได้คำนวณเวลา ความเร็ว หรือจำนวน Stage จริงของ Spark')}</section>`;updateCount()}else if(lab==='lazy'){el.innerHTML=`<section class="panel"><h2>วางแผนก่อนลงมือทำ</h2><p class="muted">เลือก Transformation แล้วสังเกตว่าแผนยังไม่ถูกประมวลผลจนกว่าจะเรียก Action</p><div class="labtabs"><button ${lazyRan?'disabled':''} onclick="addOp('Sort')">+ orderBy()</button><button ${lazyRan?'disabled':''} onclick="addOp('Filter')">+ filter()</button><button ${lazyRan?'disabled':''} onclick="addOp('Select')">+ select()</button><button onclick="lazyOps=[];lazyRan=false;renderLab()">เริ่มใหม่</button></div><h3>Logical Plan</h3><div class="flow">${lazyOps.length?lazyOps.map(x=>`<span>${x}</span>`).join('<b>→</b>'):'<span>ยังไม่มีคำสั่ง</span>'}</div><p><strong>สถานะ:</strong> ${lazyRan?'Action ถูกเรียกแล้ว':'รอ Action — ยังไม่ประมวลผลผลลัพธ์ทั้งหมด'}</p><button class="primary" ${!lazyOps.length||lazyRan?'disabled':''} onclick="lazyRan=true;renderLab()">เรียก show() (Action)</button>${lazyRan?`<div class="lab-result"><strong>ตัวอย่าง Optimized Plan</strong><div class="flow">${optimizedOps().map(x=>`<span>${x}</span>`).join('<b>→</b>')}<b>→</b><span>show()</span></div>${lazyOps.includes('Sort')&&lazyOps.indexOf('Filter')>lazyOps.indexOf('Sort')?'ระบบอาจกรองก่อนเรียงลำดับ หากให้ความหมายเท่าเดิม':'แผนพร้อมดำเนินการ'}</div>`:''}${note('แบบจำลองถือว่า Filter/Sort/Select ไม่เปลี่ยนความหมายเมื่อสลับตามที่แสดง; Catalyst จริงมีเงื่อนไขมากกว่านี้')}</section>`}else if(lab==='rfm'){el.innerHTML=`<section class="panel"><h2>คำนวณ RFM ของลูกค้าหนึ่งราย</h2><p class="muted">ข้อมูลสมมติ วันที่ 0 คือวันเริ่มต้นชุดข้อมูล ในใบแจ้งหนี้เดียวอาจมีหลายรายการ</p><div class="tbl"><table><thead><tr><th>Invoice</th><th>จำนวน</th><th>ราคา</th><th>วัน</th><th></th></tr></thead><tbody id="rfmRows">${rfmInput.map((r,i)=>`<tr><td><input aria-label="ใบแจ้งหนี้ ${i+1}" value="${esc(r.invoice)}" style="width:75px" oninput="rfmInput[${i}].invoice=this.value;updateRfm()"></td>${['q','p','day'].map((key,j)=>`<td><input aria-label="${['จำนวน','ราคา','วัน'][j]} ${i+1}" type="number" min="0" max="1000000" value="${r[key]}" style="width:76px" oninput="rfmInput[${i}].${key}=Math.min(1000000,Math.max(0,Number(this.value)||0));updateRfm()"></td>`).join('')}<td><button aria-label="ลบแถว ${i+1}" onclick="rfmInput.splice(${i},1);renderLab()">×</button></td></tr>`).join('')}</tbody></table></div><button onclick="rfmInput.push({invoice:'A'+String(rfmInput.length+1).padStart(2,'0'),q:1,p:20,day:3});renderLab()">+ เพิ่มธุรกรรม</button> <button onclick="rfmInput=[{invoice:'A01',q:2,p:50,day:0},{invoice:'A01',q:1,p:30,day:0},{invoice:'A02',q:3,p:40,day:2}];renderLab()">คืนค่าเริ่มต้น</button><div class="stats" id="rfmResult" style="margin-bottom:0"></div>${note('R ใช้วันซื้อล่าสุดลบวันเริ่มต้น (0) ตามทิศทางของ PDF, F นับ Invoice ไม่ซ้ำ, M รวมจำนวน × ราคา ของรายการที่มี Invoice และจำนวน/ราคามากกว่าศูนย์')}</section>`;updateRfm()}else{el.innerHTML=`<section class="panel"><h2>ลองจัดกลุ่มด้วย K-Means</h2><p class="muted">ใช้ข้อมูลสมมติ 40 จุดใน 2 มิติ เลือก K แล้วดูผลการจัดกลุ่มที่คำนวณด้วย JavaScript จริง</p><div class="lab-controls"><label>จำนวนกลุ่ม K = <strong id="kLabel">${kVal}</strong><input aria-label="จำนวนกลุ่ม K" type="range" min="2" max="8" value="${kVal}" oninput="kVal=+this.value;updateK()"></label></div><svg id="clusterPlot" class="plot" viewBox="0 0 500 310" role="img" aria-label="กราฟผลการจัดกลุ่ม"></svg><div id="kResult" class="lab-result"></div><h3 style="margin-top:18px">Elbow curve ของข้อมูลตัวอย่าง</h3><svg id="elbowPlot" class="plot" viewBox="0 0 500 180" role="img" aria-label="กราฟต้นทุนตามจำนวนกลุ่ม"></svg>${note('ข้อมูลสมมติ ไม่ใช่ผลจาก PDF และใช้ K-Means แบบ Lloyd บน JavaScript ไม่ใช่ Spark ML; ต้นทุนขึ้นกับการเริ่มต้นและอาจเป็นคำตอบเฉพาะที่')}</section>`;updateK()}}
-function updateCount(){document.getElementById('rowLabel').textContent=countRows.toLocaleString();document.getElementById('workerLabel').textContent=countWorkers;let counts=Array.from({length:countWorkers},(_,i)=>Math.floor(countRows/countWorkers)+(i<countRows%countWorkers?1:0));document.getElementById('workers').innerHTML=counts.map((n,i)=>`<div class="worker"><small>Worker ${i+1}</small><strong>${n.toLocaleString()}</strong><small>แถว</small></div>`).join('');document.getElementById('countResult').innerHTML=`<strong>ผลรวม = ${counts.reduce((a,b)=>a+b,0).toLocaleString()} แถว</strong><br><small>รวมค่าจาก ${countWorkers} Partition</small>`}
+function renderLab(){let el=document.getElementById('labBody');if(!el)return;if(lab==='count'){el.innerHTML=`<section class="panel"><h2>แบ่งงานแล้วรวมผล</h2><p class="muted">เปลี่ยนจำนวนแถวและ Worker เพื่อดูว่าข้อมูลถูกแบ่งออกอย่างไร (สมมติหนึ่ง Partition ต่อ Worker)</p><div class="lab-controls"><label>จำนวนแถว: <strong id="rowLabel">${countRows.toLocaleString()}</strong><input aria-label="จำนวนแถว" type="range" min="100" max="10000" step="100" value="${countRows}" oninput="countRows=+this.value;updateCount()"></label><label>จำนวน Worker: <strong id="workerLabel">${countWorkers}</strong><input aria-label="จำนวน Worker" type="range" min="1" max="8" value="${countWorkers}" oninput="countWorkers=+this.value;updateCount()"></label></div><small>STAGE 1 · นับแต่ละ Partition</small><div class="partition-strip" aria-hidden="true">${'<i></i>'.repeat(8)}</div><div id="workers" class="workers"></div><div class="flow"><span>Shuffle Write</span><b>→</b><span>Shuffle Read</span><b>→</b><span>Stage 2: Aggregate</span></div><div id="countResult" class="lab-result"></div>${note('แบบจำลองแสดงการแบ่งจำนวนข้อมูลเท่านั้น ไม่ได้คำนวณเวลา ความเร็ว หรือจำนวน Stage จริงของ Spark')}</section>`;updateCount()}else if(lab==='lazy'){el.innerHTML=`<section class="panel"><h2>วางแผนก่อนลงมือทำ</h2><p class="muted">เลือก Transformation แล้วสังเกตว่าแผนยังไม่ถูกประมวลผลจนกว่าจะเรียก Action</p><div class="labtabs"><button ${lazyRan?'disabled':''} onclick="addOp('Sort')">+ orderBy()</button><button ${lazyRan?'disabled':''} onclick="addOp('Filter')">+ filter()</button><button ${lazyRan?'disabled':''} onclick="addOp('Select')">+ select()</button><button onclick="lazyOps=[];lazyRan=false;renderLab()">เริ่มใหม่</button></div><h3>Logical Plan</h3><div class="flow">${lazyOps.length?lazyOps.map(x=>`<span>${x}</span>`).join('<b>→</b>'):'<span>ยังไม่มีคำสั่ง</span>'}</div><p><strong>สถานะ:</strong> ${lazyRan?'Action ถูกเรียกแล้ว':'รอ Action — ยังไม่ประมวลผลผลลัพธ์ทั้งหมด'}</p><button class="primary" ${!lazyOps.length||lazyRan?'disabled':''} onclick="lazyRan=true;renderLab()">เรียก show() (Action)</button>${lazyRan?`<div class="lab-result"><strong>ตัวอย่าง Optimized Plan</strong><div class="flow">${optimizedOps().map(x=>`<span>${x}</span>`).join('<b>→</b>')}<b>→</b><span>show()</span></div>${lazyOps.includes('Sort')&&lazyOps.indexOf('Filter')>lazyOps.indexOf('Sort')?'ระบบอาจกรองก่อนเรียงลำดับ หากให้ความหมายเท่าเดิม':'แผนพร้อมดำเนินการ'}</div>${lazyTrace()}`:''}${note('แบบจำลองถือว่า Filter/Sort/Select ไม่เปลี่ยนความหมายเมื่อสลับตามที่แสดง; Catalyst จริงมีเงื่อนไขมากกว่านี้')}</section>`}else if(lab==='rfm'){el.innerHTML=`<section class="panel"><h2>คำนวณ RFM ของลูกค้าหนึ่งราย</h2><p class="muted">ข้อมูลสมมติ วันที่ 0 คือวันเริ่มต้นชุดข้อมูล ในใบแจ้งหนี้เดียวอาจมีหลายรายการ</p><div class="tbl"><table><thead><tr><th>Invoice</th><th>จำนวน</th><th>ราคา</th><th>วัน</th><th></th></tr></thead><tbody id="rfmRows">${rfmInput.map((r,i)=>`<tr><td><input aria-label="ใบแจ้งหนี้ ${i+1}" value="${esc(r.invoice)}" style="width:75px" oninput="rfmInput[${i}].invoice=this.value;updateRfm()"></td>${['q','p','day'].map((key,j)=>`<td><input aria-label="${['จำนวน','ราคา','วัน'][j]} ${i+1}" type="number" min="0" max="1000000" value="${r[key]}" style="width:76px" oninput="rfmInput[${i}].${key}=Math.min(1000000,Math.max(0,Number(this.value)||0));updateRfm()"></td>`).join('')}<td><button aria-label="ลบแถว ${i+1}" onclick="rfmInput.splice(${i},1);renderLab()">×</button></td></tr>`).join('')}</tbody></table></div><button onclick="rfmInput.push({invoice:'A'+String(rfmInput.length+1).padStart(2,'0'),q:1,p:20,day:3});renderLab()">+ เพิ่มธุรกรรม</button> <button onclick="rfmInput=[{invoice:'A01',q:2,p:50,day:0},{invoice:'A01',q:1,p:30,day:0},{invoice:'A02',q:3,p:40,day:2}];renderLab()">คืนค่าเริ่มต้น</button><div class="stats" id="rfmResult" style="margin-bottom:0"></div><div id="billTotals"></div>${note('R ใช้วันซื้อล่าสุดลบวันเริ่มต้น (0) ตามทิศทางของ PDF, F นับ Invoice ไม่ซ้ำ, M รวมจำนวน × ราคา ของรายการที่มี Invoice และจำนวน/ราคามากกว่าศูนย์')}</section>`;updateRfm()}else{el.innerHTML=`<section class="panel"><h2>ลองจัดกลุ่มด้วย K-Means</h2><p class="muted">ใช้ข้อมูลสมมติ 40 จุดใน 2 มิติ เลือก K แล้วดูผลการจัดกลุ่มที่คำนวณด้วย JavaScript จริง</p><div class="lab-controls"><label>จำนวนกลุ่ม K = <strong id="kLabel">${kVal}</strong><input aria-label="จำนวนกลุ่ม K" type="range" min="2" max="8" value="${kVal}" oninput="kVal=+this.value;updateK()"></label></div><label class="iteration">ดูตำแหน่งศูนย์กลาง <strong id="iterationLabel"></strong><input type="range" id="iteration" min="0" step="1" aria-label="รอบการปรับศูนย์กลาง" oninput="drawIteration()"></label><svg id="clusterPlot" class="plot" viewBox="0 0 500 310" role="img" aria-label="กราฟผลการจัดกลุ่ม"></svg><div id="kResult" class="lab-result"></div><h3 style="margin-top:18px">Elbow curve เมื่อจัดกลุ่มเสร็จ</h3><svg id="elbowPlot" class="plot" viewBox="0 0 500 180" role="img" aria-label="กราฟต้นทุนตามจำนวนกลุ่ม"></svg>${note('ข้อมูลสมมติ ไม่ใช่ผลจาก PDF และใช้ K-Means แบบ Lloyd บน JavaScript ไม่ใช่ Spark ML; ต้นทุนขึ้นกับการเริ่มต้นและอาจเป็นคำตอบเฉพาะที่')}</section>`;updateK()}}
+function updateCount() {
+  const counts = Array.from({length:countWorkers},(_,i)=>
+    Math.floor(countRows/countWorkers)+(i<countRows%countWorkers?1:0));
+  document.getElementById('rowLabel').textContent=countRows.toLocaleString();
+  document.getElementById('workerLabel').textContent=countWorkers;
+  document.querySelectorAll('.partition-strip i').forEach((bar,i)=>{
+    bar.style.width=((counts[i]||0)/countRows*100)+'%';
+  });
+  document.getElementById('workers').innerHTML=counts.map((n,i)=>
+    `<div class="worker"><small>Worker ${i+1}</small><strong>${n.toLocaleString()}</strong><small>แถว</small></div>`).join('');
+  document.getElementById('countResult').innerHTML=`<strong>ผลรวม = ${countRows.toLocaleString()} แถว</strong><br><small>${counts.map(n=>n.toLocaleString()).join(' + ')}</small>`;
+}
+function lazyTrace() {
+  // The sample has a single column x, so selecting x preserves sort/filter semantics.
+  let values=[8,3,6,1];
+  const steps=[['ข้อมูล x',values.join(', ')]];
+  for(const op of optimizedOps()){
+    let label;
+    if(op==='Filter'){values=values.filter(x=>x>5);label='filter(x > 5)'}
+    else if(op==='Sort'){values=values.slice().sort((a,b)=>a-b);label='orderBy(x)'}
+    else {label='select(x)'}
+    steps.push([label,values.join(', ')]);
+  }
+  steps.push(['show()',values.join(', ')]);
+  return `<h3>ติดตามค่า x ในแต่ละขั้น</h3><ol class="lab-trace">${steps.map(([name,result],i)=>
+    `<li style="--delay:${Math.min(i,6)*85}ms"><code>${name}</code><span>${result}</span></li>`).join('')}</ol>`;
+}
+function updateRfm() {
+  const totals=new Map();
+  let day=null,money=0;
+  for(const row of rfmInput) {
+    const invoice=row.invoice.trim();
+    if(!invoice || row.q<=0 || row.p<=0) continue;
+    const amount=row.q*row.p;
+    totals.set(invoice,(totals.get(invoice)||0)+amount);
+    money+=amount;
+    day=Math.max(day??0,row.day);
+  }
+  const number=n=>n.toLocaleString(undefined,{maximumFractionDigits:2});
+  const metrics=[['Recency',day??'—','วันหลังเริ่มต้น'],['Frequency',totals.size,'ธุรกรรม'],['Monetary',number(money),'หน่วยเงิน']];
+  document.getElementById('rfmResult').innerHTML=metrics.map(([a,b,c])=>
+    `<div class="stat"><small>${a}</small><b>${b}</b><small>${c}</small></div>`).join('');
+  document.getElementById('billTotals').innerHTML=totals.size?
+    `<h3>สัดส่วนยอดซื้อต่อใบแจ้งหนี้</h3>`+Array.from(totals,([id,sum])=>
+      `<div class="bill-line"><span>${esc(id)}</span><b>${number(sum)} / ${number(money)}</b></div><div class="bill-fill" aria-hidden="true"><i style="width:${sum/money*100}%"></i></div>`).join(''):
+    '<p class="muted">ยังไม่มีรายการสำหรับคำนวณ</p>';
+}
 function addOp(o){if(!lazyRan){lazyOps.push(o);renderLab()}}
 function optimizedOps(){let a=lazyOps.slice();let s=a.indexOf('Sort'),f=a.indexOf('Filter');if(s>=0&&f>s&&a.slice(s+1,f).every(x=>x==='Sort')){a.splice(f,1);a.splice(s,0,'Filter')}return a}
-function updateRfm(){let valid=rfmInput.filter(r=>r.invoice.trim()&&r.q>0&&r.p>0);let r=valid.length?Math.max(...valid.map(x=>x.day)):0,f=new Set(valid.map(x=>x.invoice.trim())).size,m=valid.reduce((a,x)=>a+x.q*x.p,0);document.getElementById('rfmResult').innerHTML=[['Recency',valid.length?r:'—','วันหลังเริ่มต้น'],['Frequency',f,'ธุรกรรม'],['Monetary',m.toLocaleString(undefined,{maximumFractionDigits:2}),'หน่วยเงิน']].map(([a,b,c])=>`<div class="stat"><small>${a}</small><b style="overflow-wrap:anywhere">${b}</b><small>${c}</small></div>`).join('')}
+
 const pts=[[1.7,2],[2,1.8],[2.4,2.2],[1.5,2.5],[2.5,1.4],[1.2,1.6],[2.2,2.7],[2.7,2.1],[1.7,1.2],[2.8,2.5],[2,7.3],[1.5,8],[2.4,7.9],[2.7,8.5],[1.4,7],[2,8.9],[3,7.1],[2.8,7.8],[1.2,8.5],[2.3,8.2],[7.5,2.1],[8.2,2.7],[7.3,1.3],[8.8,1.7],[7.8,2.4],[8.5,2],[7,2.7],[8.9,2.8],[7.7,1.2],[8,1.8],[7.1,7.6],[8.2,7.8],[7.5,8.6],[8.9,8.2],[7.6,7.1],[8.3,8.8],[9,7.4],[6.9,8.4],[8,7.3],[8.6,7.9]];
 const colors=['#d66a3a','#2476b8','#2b9671','#9364cf','#bb8a18','#bc588d','#477e84','#78756d'];const dist=(a,b)=>(a[0]-b[0])**2+(a[1]-b[1])**2;
-function km(k){let centers=[pts[0].slice()];while(centers.length<k){let p=pts.reduce((best,x)=>Math.min(...centers.map(c=>dist(x,c)))>Math.min(...centers.map(c=>dist(best,c)))?x:best,pts[0]);centers.push(p.slice())}let ids=[],it=0;for(;it<100;it++){let n=pts.map(p=>centers.reduce((b,c,i)=>dist(p,c)<dist(p,centers[b])?i:b,0));if(n.every((x,i)=>x===ids[i]))break;ids=n;centers=centers.map((c,i)=>{let g=pts.filter((_,j)=>ids[j]===i);return g.length?[g.reduce((s,p)=>s+p[0],0)/g.length,g.reduce((s,p)=>s+p[1],0)/g.length]:c})}return {centers,ids,cost:pts.reduce((s,p,i)=>s+dist(p,centers[ids[i]]),0),it}}
-function updateK(){document.getElementById('kLabel').textContent=kVal;let m=km(kVal),X=x=>38+x*42,Y=y=>278-y*25;document.getElementById('clusterPlot').innerHTML=`<path d="M38 22V278H460" fill="none" stroke="var(--muted)" opacity=".6"/>${[0,2,4,6,8,10].map(x=>`<path d="M${X(x)} 22V278 M38 ${Y(x)}H460" stroke="var(--line)"/><text x="${X(x)}" y="295" font-size="10" fill="var(--muted)" text-anchor="middle">${x}</text><text x="30" y="${Y(x)+3}" font-size="10" fill="var(--muted)" text-anchor="end">${x}</text>`).join('')}${pts.map((p,i)=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="5.4" fill="${colors[m.ids[i]]}"/>`).join('')}${m.centers.map((p,i)=>`<path d="M${X(p[0])-7} ${Y(p[1])-7}l14 14m-14 0l14 -14" stroke="var(--ink)" stroke-width="3.5"/><circle cx="${X(p[0])}" cy="${Y(p[1])}" r="11" fill="none" stroke="${colors[i]}" stroke-width="2"/>`).join('')}`;document.getElementById('kResult').innerHTML=`<strong>K = ${kVal} · WSSSE = ${m.cost.toFixed(2)}</strong><br>อัปเดตจุดศูนย์กลาง ${m.it} รอบ · ${m.centers.map((_,i)=>`กลุ่ม ${i+1}: ${m.ids.filter(x=>x===i).length} จุด`).join(' · ')}`;let data=Array.from({length:7},(_,i)=>km(i+2).cost),max=Math.max(...data)*1.05,xx=i=>40+i*69,yy=v=>143-v/max*122;document.getElementById('elbowPlot').innerHTML=`<path d="M40 12V143H468" stroke="var(--muted)" fill="none"/>${[0,.5,1].map(x=>`<path d="M40 ${yy(max*x)}H468" stroke="var(--line)"/><text x="34" y="${yy(max*x)+4}" text-anchor="end" font-size="10" fill="var(--muted)">${(max*x).toFixed(0)}</text>`).join('')}<polyline points="${data.map((v,i)=>`${xx(i)},${yy(v)}`).join(' ')}" stroke="var(--accent)" stroke-width="2.5" fill="none"/>${data.map((v,i)=>`<circle cx="${xx(i)}" cy="${yy(v)}" r="${i+2===kVal?6:3.5}" fill="${i+2===kVal?'var(--green)':'var(--accent)'}"/><text x="${xx(i)}" y="160" font-size="11" text-anchor="middle" fill="var(--muted)">${i+2}</text>`).join('')}<text x="254" y="176" font-size="10" text-anchor="middle" fill="var(--muted)">K</text>`}
+function km(k,frames) {
+  let centers=[pts[0].slice()];
+  while(centers.length<k) {
+    const nearest=p=>Math.min(...centers.map(c=>dist(p,c)));
+    centers.push(pts.reduce((best,p)=>nearest(p)>nearest(best)?p:best,pts[0]).slice());
+  }
+  let previous=[];
+  for(let it=0; ; it++) {
+    const ids=pts.map(p=>centers.reduce((best,c,i)=>dist(p,c)<dist(p,centers[best])?i:best,0));
+    const cost=pts.reduce((sum,p,i)=>sum+dist(p,centers[ids[i]]),0);
+    const result={centers,ids,cost,it};
+    if(frames) frames.push(result);
+    if(ids.every((id,i)=>id===previous[i]) || it===100) return result;
+    previous=ids;
+    centers=centers.map((center,i)=>{
+      const group=pts.filter((_,j)=>ids[j]===i);
+      return group.length?[0,1].map(axis=>group.reduce((sum,p)=>sum+p[axis],0)/group.length):center;
+    });
+  }
+}
+function drawIteration() {
+  const slider=document.getElementById('iteration');
+  const frames=[];
+  km(kVal,frames);
+  const step=Number(slider.value);
+  const m=frames[step],prev=frames[Number(slider.dataset.shown)]||m;
+  slider.dataset.shown=step;
+  const label=step===0?'จุดตั้งต้น':`รอบที่ ${step}`;
+  document.getElementById('iterationLabel').textContent=`${label} / ${frames.length-1} รอบ`;
+  slider.setAttribute('aria-valuetext',label);
+  const X=x=>38+x*42,Y=y=>278-y*25;
+  document.getElementById('clusterPlot').innerHTML=`
+    <path d="M38 22V278H460" fill="none" stroke="var(--muted)"/>
+    ${[0,2,4,6,8,10].map(v=>`<path d="M${X(v)} 22V278 M38 ${Y(v)}H460" stroke="var(--line)"/><g font-size="10" fill="var(--muted)"><text x="${X(v)}" y="295" text-anchor="middle">${v}</text><text x="30" y="${Y(v)+3}" text-anchor="end">${v}</text></g>`).join('')}
+    ${pts.map((p,i)=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="5.4" fill="${colors[m.ids[i]]}"/>`).join('')}
+    ${m.centers.map(([x,y],i)=>{
+      const [a,b]=prev.centers[i];
+      return `<path d="M${X(a)} ${Y(b)}L${X(x)} ${Y(y)}" stroke="var(--muted)" stroke-dasharray="3 3"/>
+        <g class="centroid-move" style="--from-x:${X(a)-X(x)}px;--from-y:${Y(b)-Y(y)}px"><circle cx="${X(x)}" cy="${Y(y)}" r="11" fill="none" stroke="${colors[i]}" stroke-width="2"/>
+        <path d="M${X(x)-7} ${Y(y)-7}l14 14m-14 0l14 -14" stroke="var(--ink)" stroke-width="3.5"/></g>`;
+    }).join('')}`;
+  document.getElementById('kResult').innerHTML=`<strong>K = ${kVal} · WSSSE = ${m.cost.toFixed(2)}</strong><br>${m.centers.map((_,i)=>`กลุ่ม ${i+1}: ${m.ids.filter(x=>x===i).length} จุด`).join(' · ')}`;
+}
+function updateK() {
+  document.getElementById('kLabel').textContent=kVal;
+  const slider=document.getElementById('iteration');
+  slider.max=km(kVal).it;
+  slider.value=slider.max;
+  slider.dataset.shown=slider.value;
+  drawIteration();
+  let data=Array.from({length:7},(_,i)=>km(i+2).cost),max=Math.max(...data)*1.05,xx=i=>40+i*69,yy=v=>143-v/max*122;document.getElementById('elbowPlot').innerHTML=`<path d="M40 12V143H468" stroke="var(--muted)" fill="none"/>${[0,.5,1].map(x=>`<path d="M40 ${yy(max*x)}H468" stroke="var(--line)"/><text x="34" y="${yy(max*x)+4}" text-anchor="end" font-size="10" fill="var(--muted)">${(max*x).toFixed(0)}</text>`).join('')}<polyline points="${data.map((v,i)=>`${xx(i)},${yy(v)}`).join(' ')}" stroke="var(--accent)" stroke-width="2.5" fill="none"/>${data.map((v,i)=>`<circle cx="${xx(i)}" cy="${yy(v)}" r="${i+2===kVal?6:3.5}" fill="${i+2===kVal?'var(--green)':'var(--accent)'}"/><text x="${xx(i)}" y="160" font-size="11" text-anchor="middle" fill="var(--muted)">${i+2}</text>`).join('')}<text x="254" y="176" font-size="10" text-anchor="middle" fill="var(--muted)">K</text>`}
 const timestamps=[[244,'Spark Ecosystem'],[368,'Distributed Computing'],[510,'Spark Architecture'],[657,'Job, Stage, Task และ Shuffle'],[789,'Databricks Notebook'],[1202,'RDD และ DataFrame'],[1517,'อ่านข้อมูล CSV'],[1782,'Distributed Count และ Spark UI'],[2166,'Transformation และ Action'],[2238,'Lazy Evaluation'],[2349,'Catalyst Optimizer'],[2652,'Spark SQL'],[2767,'การสร้างกราฟ'],[3097,'Pandas vs Spark'],[3215,'Optimization'],[3327,'ML Integration']];
 function sourcesPage(){return `<span class="eyebrow">REFERENCES</span><h1>แหล่งข้อมูลและทบทวน</h1><p class="muted">เอกสาร PySpark บทถอดเสียง และวิดีโอประกอบแต่ละหัวข้อ</p><section class="panel" style="margin-top:18px"><div class="source"><h3>01 · Py_Spark_e_learning_a14168f8d6_copy.pdf</h3><p>การใช้งาน PySpark และกรณีศึกษา Customer Segmentation: RFM, Standardization, K-Means</p><a href="${sources.pdf}" target="_blank" rel="noopener">เปิด PDF ต้นฉบับ ↗</a></div><div class="source"><h3>02 · Transcript of Workshop Part 4 – Intro to Apache Spark</h3><p>ถอดเสียงตั้งแต่ 00:00 ถึง 58:02 ครอบคลุม Architecture, DataFrame, Lazy Evaluation, Spark SQL และ COVID-19</p><a href="${sources.transcript}" target="_blank" rel="noopener">เปิด Transcript ↗</a></div><div class="source"><h3>03 · Workshop Part 4: Intro to Apache Spark</h3><p>วิดีโอต้นฉบับ เนื้อหาในแอปอ้างจาก Transcript ไม่ได้ตรวจภาพวิดีโอโดยตรง</p><a href="${sources.video}" target="_blank" rel="noopener">เปิด YouTube ↗</a></div></section><div class="sectionhead"><h2>ย้อนดูช่วงสำคัญ</h2></div><section class="panel timeline">${timestamps.map(([t,n])=>`<a href="${sources.video}&t=${t}s" target="_blank" rel="noopener"><strong>${fmt(t)}</strong> · ${n} ↗</a>`).join('')}</section><div class="sectionhead"><h2>ข้อจำกัดและการปรับแก้</h2></div><section class="panel"><p>บทเรียนนี้ปรับตัวอย่าง RFM ให้รวมข้อมูลจากธุรกรรมทั้งหมด แก้การประเมิน Elbow และเพิ่มการคำนวณ Silhouette ตัวอย่าง COVID-19 เลือกแถวล่าสุดและแยกรัฐเพื่อป้องกันชื่อเขตซ้ำ</p><p>ยังไม่ได้ฝึกโมเดลใหม่ด้วยข้อมูลต้นฉบับ ตัวเลขผลการแบ่งกลุ่มเป็นผลที่เอกสารรายงาน ส่วน Lab ใช้ข้อมูลจำลองและ JavaScript ตัวอย่าง Python ต้องรันในสภาพแวดล้อม PySpark จริง</p><p>ความคืบหน้าและคะแนนดีที่สุดเก็บใน localStorage ของเบราว์เซอร์ หากเปิดในแอปที่ปิดกั้นการบันทึกหรือเปลี่ยนเครื่อง ข้อมูลอาจไม่คงอยู่ ไม่ต้องล็อกอินและไม่ส่งข้อมูลการเรียนออกไป</p><button onclick="if(confirm('ล้างความคืบหน้าและคะแนนทั้งหมดหรือไม่?')){state.done=[];state.best=0;state.last=0;quiz={i:0,answers:[],selected:null,finished:false};store();go('home');toast('ล้างความคืบหน้าแล้ว')}">ล้างความคืบหน้า</button></section>`}
 function render() {
@@ -411,7 +660,11 @@ function render() {
   app.innerHTML = views[page]();
   if (page==='lessons') renderLessonGrid();
   if (page==='lab') renderLab();
-  if (page==='lesson') trackReading();
+  if (page==='lesson') {
+    const firstBlock = app.querySelector('.lesson-content > :nth-child(2)');
+    firstBlock.insertAdjacentHTML('afterend',lessonDemo());
+    trackReading();
+  }
 }
 document.querySelectorAll('.brand-icon').forEach(el=>el.innerHTML=icon('spark'));
 applyTheme();render();
