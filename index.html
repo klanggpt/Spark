@@ -1,9 +1,209 @@
 <!DOCTYPE html>
-<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f5f5f1"><title>Spark Lab — เรียนรู้ Apache Spark และ PySpark</title>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f8f7f2"><title>Spark Lab — เรียนรู้ Apache Spark และ PySpark</title>
 <style>
-:root{--bg:#f5f5f1;--paper:#fff;--ink:#202523;--muted:#64716b;--line:#e1e5df;--accent:#b84c29;--soft:#fff0e8;--green:#26735a;--greenbg:#eaf5ef;--shadow:0 12px 35px #25392b08;--code:#202824;--codeink:#e7f1e9;--r:18px}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.8 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif}body.dark{--bg:#171c19;--paper:#222925;--ink:#eaf0e9;--muted:#a7b5ac;--line:#38413a;--accent:#ff9d73;--soft:#392b25;--green:#82d4b1;--greenbg:#263c32;--shadow:none;--code:#101613;--codeink:#e7f1e9;color-scheme:dark}button,input,select{font:inherit}button,a,input{ -webkit-tap-highlight-color:transparent}button{cursor:pointer}a{color:var(--accent);text-underline-offset:4px}button{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 14px;line-height:1.5}button:hover{border-color:var(--accent)}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:3px}button.primary{background:var(--accent);color:white;border-color:var(--accent);font-weight:700}body.dark button.primary{color:#24180f}button:disabled{opacity:.5;cursor:not-allowed}h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,4.2vw,47px);line-height:1.22;letter-spacing:-1.2px}h2{font-size:25px;line-height:1.4;letter-spacing:-.5px}h3{font-size:18px;line-height:1.55}p{margin:10px 0}small,.muted{color:var(--muted)}.shell{max-width:1320px;margin:auto;display:grid;grid-template-columns:265px 1fr;min-height:100vh}.sidebar{position:sticky;top:0;height:100dvh;overflow:auto;padding:25px 19px 18px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:17px}.brand{display:flex;align-items:center;gap:11px;cursor:pointer}.brand-icon{height:40px;width:40px;display:grid;place-items:center;border-radius:12px;background:var(--accent);color:#fff;font-size:24px;font-weight:900}.brand strong{font-size:20px;letter-spacing:-.7px;display:block;line-height:1.15}.brand small{font-size:11px;letter-spacing:.6px}.nav{display:grid;gap:4px}.nav button{background:transparent;border:0;text-align:left;padding:11px 12px;color:var(--muted);display:flex;gap:10px;align-items:center}.nav button.active{background:var(--soft);color:var(--accent);font-weight:700}.nav button:hover{background:var(--paper)}.nav span{font-size:18px;width:24px;text-align:center}.side-label{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);font-weight:700;margin:8px 10px 0}.sprogress{padding:14px;background:var(--paper);border:1px solid var(--line);border-radius:14px}.track{height:7px;background:var(--line);border-radius:999px;overflow:hidden}.track i{display:block;height:100%;background:var(--green);border-radius:999px;transition:width .3s}.side-bottom{margin-top:auto;font-size:12px;color:var(--muted)}.main{min-width:0;padding:30px clamp(18px,4vw,54px) 55px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:26px}.crumb{font-size:13px;color:var(--muted)}.actions{display:flex;gap:8px;align-items:center}.iconbtn{width:40px;height:40px;padding:0;display:grid;place-items:center;font-size:19px}.mobilebrand{display:none}.hero{border-radius:24px;background:var(--paper);border:1px solid var(--line);padding:clamp(22px,4vw,42px);position:relative;overflow:hidden;display:grid;grid-template-columns:1.35fr .65fr;align-items:center;gap:15px;box-shadow:var(--shadow)}.eyebrow{color:var(--accent);font-weight:750;font-size:11px;text-transform:uppercase;letter-spacing:1.7px;display:block;margin-bottom:10px}.hero p{color:var(--muted);max-width:590px;margin:15px 0 22px}.hero .graphic{width:100%;max-width:245px;margin:auto}.hero-actions{display:flex;gap:8px;flex-wrap:wrap}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:15px 0 28px}.stat,.panel{border:1px solid var(--line);border-radius:var(--r);background:var(--paper);padding:20px;box-shadow:var(--shadow)}.stat b{font-size:28px;line-height:1.4;display:block;letter-spacing:-.6px}.stat small{font-size:12px}.sectionhead{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:27px 0 13px}.sectionhead p{color:var(--muted);margin:3px 0;font-size:13px}.pill{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 9px;white-space:nowrap;display:inline-block}.pill.done{background:var(--greenbg);color:var(--green);border-color:transparent}.modules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.module{display:block;text-align:left;padding:19px;border-radius:16px;box-shadow:var(--shadow);width:100%;min-width:0}.module .modtop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.num{display:grid;place-items:center;min-width:36px;height:36px;border-radius:10px;background:var(--soft);color:var(--accent);font-size:13px;font-weight:750}.module h3{margin-bottom:6px}.module p{color:var(--muted);font-size:13px;margin:0;line-height:1.6}.module .modfoot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;color:var(--muted);font-size:12px}.search{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);margin:15px 0}.lesson-top{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:14px}.lesson-title{font-size:clamp(25px,3.4vw,37px)}.lesson-intro{color:var(--muted);font-size:16px;max-width:800px}.lesson-layout{display:grid;grid-template-columns:1fr;gap:14px;margin-top:20px}.lesson-content{padding:clamp(18px,4vw,32px)}.lesson-content h3{margin:23px 0 8px}.lesson-content h3:first-child{margin-top:0}.lesson-content ul{padding-left:23px;margin:8px 0}.lesson-content p{margin:9px 0}.callout{border-left:3px solid var(--accent);background:var(--soft);padding:13px 16px;border-radius:0 10px 10px 0;margin:16px 0}.callout strong{color:var(--accent)}.codewrap{position:relative;background:var(--code);border-radius:12px;overflow:hidden;margin:12px 0 18px}.codehead{color:#aab9af;font:12px/1.5 system-ui;display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-bottom:1px solid #ffffff18}.codehead button{font-size:11px;padding:4px 9px;background:#ffffff0e;color:#dce9df;border-color:#ffffff20}pre{margin:0;padding:16px;overflow:auto;color:var(--codeink);font:13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:4}code{font-family:ui-monospace,Consolas,monospace;font-size:.9em}p code,li code{background:var(--bg);padding:2px 5px;border-radius:4px}.tbl{overflow-x:auto;margin:12px 0}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{background:var(--bg);font-weight:700}.lesson-footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:16px}.flow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:16px 0}.flow span{border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg);font-size:13px}.flow b{color:var(--muted)}.formula{font:16px/1.7 ui-monospace,Consolas,monospace;background:var(--bg);border-radius:10px;padding:12px;overflow:auto}.quiz-option{display:block;width:100%;text-align:left;margin:8px 0;padding:13px 15px;line-height:1.6}.quiz-option.chosen{border-color:var(--accent);background:var(--soft)}.quiz-option.right{background:var(--greenbg);border-color:var(--green);color:var(--green)}.quiz-option.wrong{border-color:var(--accent);color:var(--accent)}.quiz-option:disabled{opacity:1;cursor:default}.quiz-meta{display:flex;justify-content:space-between;gap:10px;margin-bottom:12px}.quizfeedback{background:var(--bg);border-radius:12px;padding:14px;margin-top:15px}.labtabs{display:flex;gap:7px;flex-wrap:wrap;margin:17px 0}.labtabs button.selected{background:var(--soft);color:var(--accent);border-color:var(--accent)}.lab-controls{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:16px 0}.lab-controls label{display:grid;gap:4px;min-width:145px;flex:1}.lab-controls input[type=range]{width:100%;accent-color:var(--accent)}.lab-controls input[type=number]{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:8px;border-radius:8px}.workers{display:grid;grid-template-columns:repeat(auto-fit,minmax(95px,1fr));gap:10px;margin:15px 0}.worker{padding:12px;border:1px solid var(--line);border-radius:12px;text-align:center;background:var(--bg)}.worker strong{display:block;font-size:20px;color:var(--green)}.lab-result{background:var(--greenbg);color:var(--green);padding:14px;border-radius:12px;margin-top:15px}.plot{width:100%;max-width:650px;display:block;margin:10px auto;background:var(--bg);border-radius:12px}.source{padding:16px 0;border-bottom:1px solid var(--line)}.source:last-child{border:0}.source p{color:var(--muted);font-size:13px}.bottomnav{display:none}.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:10px;z-index:20;font-size:13px;box-shadow:var(--shadow)}.empty{text-align:center;padding:36px;color:var(--muted)}.timeline a{display:block;padding:7px 0;text-decoration:none}.timeline a:hover{text-decoration:underline}.progress-row{display:flex;align-items:center;gap:12px}.progress-row .track{flex:1}.mini{font-size:12px}.hero svg text{font-family:system-ui,sans-serif}.nowrap{white-space:nowrap}
-@media(max-width:800px){.shell{display:block}.sidebar{display:none}.main{padding:15px 16px 95px}.topbar{margin-bottom:16px}.mobilebrand{display:flex}.crumb{display:none}.bottomnav{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:10;background:var(--paper);border-top:1px solid var(--line);padding:7px 4px max(7px,env(safe-area-inset-bottom));justify-content:space-around}.bottomnav button{display:grid;justify-items:center;gap:2px;background:transparent;border:0;padding:5px 7px;font-size:10px;color:var(--muted);min-width:52px}.bottomnav button span{font-size:19px;line-height:1.2}.bottomnav button.active{color:var(--accent);font-weight:700}.hero{grid-template-columns:1fr;padding:24px}.hero .graphic{display:none}.stats{gap:8px}.stat{padding:13px}.stat b{font-size:22px}.stat small{font-size:11px}.modules{gap:9px}.module{padding:13px}.module h3{font-size:16px}.module .modfoot{font-size:11px}.toast{bottom:80px}}@media(max-width:420px){.modules{grid-template-columns:1fr}.sectionhead h2{font-size:22px}.lesson-footer button{font-size:13px;padding:9px 10px}.stat{padding:10px}.hero h1{font-size:30px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
-</style></head><body><div class="shell"><aside class="sidebar"><div class="brand" onclick="go('home')"><div class="brand-icon">✳</div><div><strong>Spark Lab</strong><small>LEARN · PRACTICE · APPLY</small></div></div><div class="side-label">เส้นทางการเรียนรู้</div><nav class="nav" id="sideNav"></nav><div class="sprogress" id="sideProgress"></div><div class="side-bottom">สร้างจากบทเรียน PySpark และ Workshop Part 4<br>ใช้งานออฟไลน์ได้ · ฉบับ 1.0</div></aside><main class="main"><header class="topbar"><div class="crumb" id="crumb">พื้นที่เรียนรู้ / ภาพรวม</div><div class="brand mobilebrand" onclick="go('home')"><div class="brand-icon">✳</div><div><strong>Spark Lab</strong><small>LEARNING SPACE</small></div></div><div class="actions"><button class="iconbtn" id="theme" onclick="toggleTheme()" aria-label="สลับธีม" title="สลับธีม">☾</button></div></header><div id="app"></div></main></div><nav class="bottomnav" id="bottomNav"></nav><div id="toast" class="toast" hidden role="status"></div>
+:root {
+  --bg:#f8f7f2; --paper:#fffefa; --ink:#202736; --muted:#586170; --line:#d8dad5;
+  --accent:#a83d22; --soft:#fae9de; --green:#356447; --greenbg:#e2efdb;
+  --code:#202637; --codeink:#f0f2f6; --r:14px; --shadow:none;
+}
+body.dark {
+  --bg:#161a23; --paper:#1e2430; --ink:#f2f1eb; --muted:#b2b9c6; --line:#39404c;
+  --accent:#ffad8a; --soft:#402d28; --green:#b1daa6; --greenbg:#293c32;
+  --code:#10151e; --codeink:#f1f2f5; color-scheme:dark;
+}
+* {box-sizing:border-box}
+body {margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 system-ui,"Noto Sans Thai",Tahoma,sans-serif}
+button,input,select {font:inherit}
+button {cursor:pointer;min-height:44px;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink);padding:9px 14px;line-height:1.5;transition:background .18s,transform .18s}
+button:active:enabled {transform:translateY(1px)}
+button:disabled {opacity:.45;cursor:default}
+button.primary,.start {font-weight:700;background:var(--ink);color:var(--paper);border-color:transparent}
+button:focus-visible,a:focus-visible,input:focus-visible {outline:3px solid var(--accent);outline-offset:2px}
+a {color:var(--accent);text-underline-offset:4px}
+h1,h2,h3,p,figure {margin:0}
+h1 {font-size:clamp(32px,4.4vw,52px);letter-spacing:-.035em;line-height:1.25}
+h2 {font-size:clamp(22px,2.6vw,30px);line-height:1.4;letter-spacing:-.025em}
+h3 {font-size:20px;line-height:1.5}
+p {margin:.65em 0}
+small,.muted,.mini {color:var(--muted)}
+.mini {font-size:13px}
+.icon {width:21px;height:21px;flex-shrink:0;vertical-align:middle}
+.shell {max-width:1400px;margin:auto;display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}
+.sidebar {height:100dvh;padding:30px 20px;position:sticky;top:0;display:flex;flex-direction:column;gap:34px;border-right:1px solid var(--line)}
+.brand {padding:0;display:inline-flex;align-items:center;gap:9px;border:0;background:none;font:750 24px/1 system-ui;letter-spacing:-1.4px}
+.brand-icon {display:grid;place-items:center;color:var(--accent)}
+.brand-icon .icon {width:31px;height:31px}
+.nav {display:grid;gap:5px}
+.nav button,.bottomnav button {background:none;border:0;color:var(--muted);display:flex;align-items:center;gap:12px}
+.nav button.active,.bottomnav button.active {color:var(--accent);background:var(--soft);font-weight:700}
+.sprogress {margin-top:auto;padding:16px 3px;border-top:1px solid var(--line)}
+.sprogress p {margin:4px 0 10px}
+.track {height:5px;background:var(--line);border-radius:4px;overflow:hidden}
+.track i {display:block;height:100%;background:var(--green);transition:width .3s}
+.main {min-width:0;padding:22px clamp(24px,4vw,65px) 72px}
+#app {max-width:1000px;margin:auto;outline:0}
+.topbar {max-width:1000px;margin:0 auto 22px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.crumb {font-size:14px;color:var(--muted)}
+.iconbtn {border-radius:50%;padding:0;width:44px;display:grid;place-items:center}
+.mobilebrand,.bottomnav {display:none}
+.cover {background:#20283a;color:#faf7ed;border-radius:20px;overflow:hidden}
+.cover-main {display:grid;grid-template-columns:1.05fr 1fr;align-items:center;gap:20px;padding:clamp(24px,4vw,48px)}
+.course-meta,.eyebrow {display:block;font-size:12px;font-weight:650;letter-spacing:.07em;color:var(--muted);margin-bottom:10px}
+.course-meta {color:#d8eba8}
+.cover h1 {font:bold clamp(42px,4.6vw,68px)/1.06 system-ui;letter-spacing:-.064em}
+.cover h1 span {display:block;font-size:.56em;color:#ffbb9e;letter-spacing:-.025em;line-height:1.5}
+.cover-copy p {max-width:34ch;color:#d9dfeb;margin:12px 0 19px;line-height:1.6}
+.start {display:inline-flex;align-items:center;gap:18px;background:#d8eba8;color:#202a21;border-radius:8px;padding:10px 16px}
+.diagram {background-image:radial-gradient(#626b7d 0.8px,transparent .85px);background-size:13px 13px;border:1px solid #526075;border-radius:12px;padding:10px 0}
+.diagram svg {display:block;width:100%;max-height:175px}
+.diagram text {font-family:ui-monospace,monospace;text-anchor:middle;paint-order:stroke;stroke:#20283a;stroke-width:3px}
+.diagram text[fill="#202a21"] {stroke:none}
+.route {stroke-dasharray:3 3;animation:travel 1.4s linear 2}
+.cover-progress {padding:14px clamp(24px,4vw,48px);background:#293347;display:flex;align-items:center;gap:18px;font-size:13px;color:#cbd2de}
+.cover-progress b {margin-left:5px;color:white}
+.cover-progress .track {flex:1;max-width:260px;background:#4c586d}
+.cover-progress i {background:#d8eba8}
+.sectionhead {display:flex;align-items:center;justify-content:space-between;gap:10px;margin:32px 0 10px}
+.textbtn {display:flex;align-items:center;gap:6px;border:0;background:transparent;color:var(--accent);padding:5px;font-weight:650;font-size:14px}
+.textbtn .icon,.module-end .icon {width:17px;height:17px}
+.modules {border-top:1px solid var(--line)}
+.module {width:100%;display:flex;align-items:center;gap:18px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;text-align:left;padding:16px 6px}
+.num {font:500 19px/1 ui-monospace,monospace;letter-spacing:-1px;color:var(--accent)}
+.module-copy {display:grid;gap:2px;flex:1;min-width:0}
+.module-copy strong {line-height:1.45;font-size:17px;overflow-wrap:anywhere}
+.module-copy>span {font-size:13px;color:var(--muted)}
+.module-end {color:var(--muted);display:grid;place-items:center}
+.done {color:var(--green)}
+.practice,.stats {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.practice button {text-align:left;display:flex;align-items:center;gap:14px;padding:18px;border-radius:var(--r)}
+.practice button>.icon:first-child {color:var(--accent)}
+.stats {grid-template-columns:repeat(3,minmax(0,1fr));margin:15px 0}
+.stat,.panel {padding:clamp(16px,3vw,28px);background:var(--paper);border:1px solid var(--line);border-radius:var(--r);min-width:0}
+.stat {overflow-wrap:anywhere}
+.stat b {display:block;font-size:24px}
+.lesson-top {display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:20px 0 10px}
+.lesson-title {max-width:28ch;overflow-wrap:anywhere}
+.lesson-intro {color:var(--muted);margin:10px 0 22px}
+.lesson-layout {margin:22px 0}
+.lesson-content {max-width:78ch;line-height:1.85;overflow-wrap:break-word}
+.lesson-content h3 {margin:1.45em 0 .4em}
+.lesson-content h3:first-child {margin-top:0}
+.lesson-content li+li {margin-top:6px}
+.lesson-content ul {padding-left:1.4em}
+.reading-status {margin:24px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+.reading-status.done {color:var(--green);font-weight:650}
+.lesson-footer {display:flex;justify-content:space-between;gap:10px;max-width:78ch}
+.search {display:block;width:100%;min-height:48px;padding:11px 14px;border:1px solid var(--line);border-radius:9px;color:var(--ink);background:var(--paper);margin:18px 0 10px}
+.pill {display:inline-block;font-size:12px;color:var(--muted);padding:2px 7px;background:var(--bg);border:1px solid var(--line);border-radius:5px}
+.pill.done {color:var(--green);background:var(--greenbg)}
+@keyframes travel {to{stroke-dashoffset:-24}}
+@keyframes enter {from{opacity:.65;transform:translateY(6px)}to{opacity:1;transform:none}}
+#app.enter {animation:enter .23s ease-out}
+@media(hover:hover) {button:hover:enabled {border-color:var(--muted)}.module:hover,.nav button:hover {background:var(--paper)}.start:hover {background:#e6f6c0}}
+.callout{border-left:3px solid var(--accent);background:var(--soft);padding:13px 16px;border-radius:0 10px 10px 0;margin:16px 0}
+.callout strong{color:var(--accent)}
+.codewrap{position:relative;background:var(--code);border-radius:12px;overflow:hidden;margin:12px 0 18px}
+.codehead{color:#aab9af;font:12px/1.5 system-ui;display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-bottom:1px solid #ffffff18}
+.codehead button{font-size:11px;padding:4px 9px;background:#ffffff0e;color:#dce9df;border-color:#ffffff20}
+pre{margin:0;padding:16px;overflow:auto;color:var(--codeink);font:13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:4}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.9em}
+p code,li code{background:var(--bg);padding:2px 5px;border-radius:4px}
+.tbl{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--bg);font-weight:700}
+.flow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:16px 0}
+.flow span{border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg);font-size:13px}
+.flow b{color:var(--muted)}
+.formula{font:16px/1.7 ui-monospace,Consolas,monospace;background:var(--bg);border-radius:10px;padding:12px;overflow:auto}
+.quiz-option{display:block;width:100%;text-align:left;margin:8px 0;padding:13px 15px;line-height:1.6}
+.quiz-option.chosen{border-color:var(--accent);background:var(--soft)}
+.quiz-option.right{background:var(--greenbg);border-color:var(--green);color:var(--green)}
+.quiz-option.wrong{border-color:var(--accent);color:var(--accent)}
+.quiz-option:disabled{opacity:1;cursor:default}
+.quiz-meta{display:flex;justify-content:space-between;gap:10px;margin-bottom:12px}
+.quizfeedback{background:var(--bg);border-radius:12px;padding:14px;margin-top:15px}
+.labtabs{display:flex;gap:7px;flex-wrap:wrap;margin:17px 0}
+.labtabs button.selected{background:var(--soft);color:var(--accent);border-color:var(--accent)}
+.lab-controls{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:16px 0}
+.lab-controls label{display:grid;gap:4px;min-width:145px;flex:1}
+.lab-controls input[type=range]{width:100%;accent-color:var(--accent)}
+.lab-controls input[type=number]{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:8px;border-radius:8px}
+.workers{display:grid;grid-template-columns:repeat(auto-fit,minmax(95px,1fr));gap:10px;margin:15px 0}
+.worker{padding:12px;border:1px solid var(--line);border-radius:12px;text-align:center;background:var(--bg)}
+.worker strong{display:block;font-size:20px;color:var(--green)}
+.lab-result{background:var(--greenbg);color:var(--green);padding:14px;border-radius:12px;margin-top:15px}
+.plot{width:100%;max-width:650px;display:block;margin:10px auto;background:var(--bg);border-radius:12px}
+.source{padding:16px 0;border-bottom:1px solid var(--line)}
+.source:last-child{border:0}
+.source p{color:var(--muted);font-size:13px}
+
+.progress-row {display:flex;align-items:center;gap:12px;max-width:78ch}
+.progress-row .track {flex:1}
+.nowrap {white-space:nowrap}
+.source {overflow-wrap:anywhere}
+.empty {padding:26px 6px;color:var(--muted)}
+.toast {position:fixed;z-index:20;left:50%;bottom:24px;transform:translateX(-50%);padding:10px 14px;border-radius:9px;background:var(--ink);color:var(--paper)}
+.codehead button,.timeline a,.tbl input {min-height:44px}
+.tbl input {background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px}
+.timeline a {display:block;padding:9px 0}
+.labtabs button {font-size:14px}
+#app[data-page="lesson"] {max-width:780px}
+@media(max-width:800px) {
+  .shell {display:block}
+  .sidebar,.crumb {display:none}
+  .mobilebrand {display:inline-flex}
+  .main {padding:10px max(16px,env(safe-area-inset-right)) calc(90px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+  .topbar {margin-bottom:12px}
+  .bottomnav {position:fixed;z-index:10;inset:auto 0 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--paper);border-top:1px solid var(--line);padding:5px 4px calc(5px + env(safe-area-inset-bottom))}
+  .bottomnav button {min-width:0;min-height:49px;padding:4px 0;flex-direction:column;justify-content:center;gap:2px;font-size:11px}
+  .bottomnav button.active {background:none}
+  .bottomnav button.active .icon {stroke-width:2.4}
+  .toast {bottom:calc(72px + env(safe-area-inset-bottom))}
+  .lesson-content {padding:18px}
+  .practice {grid-template-columns:1fr}
+}
+@media(max-width:580px) {
+  .cover-main {grid-template-columns:1fr;gap:17px;padding:22px 20px 15px}
+  .cover h1 {font-size:clamp(38px,10vw,54px)}
+  .cover h1 span {font-size:.57em}
+  .cover-copy p {margin:8px 0 14px}
+  .diagram {padding:0}
+  .diagram svg {height:122px}
+  .course-meta {margin-bottom:8px}
+  .cover-progress {padding:13px 20px}
+  .sectionhead {margin-top:24px}
+  .module {gap:14px;padding:15px 1px}
+  .stats {gap:6px}
+  .stat {padding:8px;font-size:13px}
+  .stat b {font-size:18px}
+  .lesson-layout {margin:16px 0}
+  .lesson-content {background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;padding:20px 0 0}
+  .lesson-footer button {flex:1}
+  #filters {gap:4px}
+  #filters button {padding:8px}
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+</style></head><body>
+<div class="shell">
+  <aside class="sidebar">
+    <button class="brand" onclick="go('home')"><span class="brand-icon"></span>Spark Lab</button>
+    <nav class="nav" id="sideNav" aria-label="เมนูหลัก"></nav>
+    <div class="sprogress" id="sideProgress"></div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <span class="crumb" id="crumb"></span>
+      <button class="brand mobilebrand" onclick="go('home')"><span class="brand-icon"></span>Spark Lab</button>
+      <button class="iconbtn" id="theme" onclick="toggleTheme()" aria-label="สลับธีม"></button>
+    </header>
+    <div id="app" tabindex="-1"></div>
+  </main>
+</div>
+<nav class="bottomnav" id="bottomNav" aria-label="เมนูหลัก"></nav>
+<div id="toast" class="toast" role="status" hidden></div>
 <script>
 const sources={pdf:'https://drive.google.com/file/d/1KpqbVv7pE0xsjE8oEemc35c7AUGRQ56S/view?usp=drivesdk',transcript:'https://drive.google.com/file/d/1iyZMiGgmHYS45rgVsJNttB1fMezMlIK3/view?usp=drivesdk',video:'https://www.youtube.com/watch?v=9U4ED7KQwlE'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -52,28 +252,139 @@ const questions=[
 ['ข้อจำกัดของกรณีศึกษา E-commerce คืออะไร?',['ข้อมูลเพียงวันเดียว จึงสรุประยะยาวได้จำกัด','มีข้อมูลทั่วโลกหลายปี','ไม่มีตัวแปรราคา','K-Means เป็นวิธีมีผู้สอน'],0,'ข้อมูลช่วงสั้นและการเตรียมข้อมูลผิดพลาดจำกัดการตีความ',11],
 ['หากข้อมูลเล็กและทำงานได้ดีบนเครื่องเดียว ควรพิจารณาอะไร?',['ต้องใช้ Spark Cluster เสมอ','Pandas อาจง่ายและเหมาะสมกว่า','ต้องใช้ TensorFlow เท่านั้น','ห้ามใช้ Python'],1,'Spark มี overhead จึงไม่จำเป็นสำหรับทุกงาน',12]
 ];
-const navs=[['home','⌂','ภาพรวม'],['lessons','▤','บทเรียน'],['lab','⚗','ทดลอง'],['quiz','✓','ทดสอบ'],['sources','↗','แหล่งข้อมูล']];
+const icons = {
+  home: '<path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/>',
+  lessons: '<path d="M3 5q5-2 9 1 4-3 9-1v14q-5-2-9 1-4-3-9-1zM12 6v14"/>',
+  lab: '<path d="M9 3h6m-5 0v7L4 19q-1 2 2 2h12q3 0 2-2l-6-9V3M8 14h8"/>',
+  quiz: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6m-6 10 2 2 4-5"/>',
+  sources: '<path d="M14 4h6v6m0-6-9 9m-1-8H5v15h15v-5"/>',
+  moon: '<path d="M20 14A8 8 0 0 1 10 4a8.5 8.5 0 1 0 10 10Z"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/>',
+  arrow: '<path d="M4 12h15m-6-6 6 6-6 6"/>',
+  check: '<path d="m4 12 5 5L20 6"/>',
+  spark: '<path fill="currentColor" stroke="none" d="m13 1 1 7 7-3-4 6 7 2-8 2 2 7-6-5-4 6 1-8-8 1 6-5-5-5 8 2z"/>'
+};
+function icon(name) {
+  return `<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${icons[name]}</svg>`;
+}
+const navs = [['home','ภาพรวม'],['lessons','บทเรียน'],['lab','ทดลอง'],['quiz','ทดสอบ'],['sources','แหล่งข้อมูล']];
 let saved={};try{saved=JSON.parse(localStorage.getItem('sparkLab:v1')||'{}')||{}}catch(e){}
 let state={done:Array.isArray(saved.done)?saved.done.filter(x=>Number.isInteger(x)&&x>=0&&x<lessons.length):[],best:Number.isFinite(saved.best)?saved.best:0,last:Number.isInteger(saved.last)&&saved.last>=0&&saved.last<lessons.length?saved.last:0,dark:!!saved.dark};state.done=[...new Set(state.done)];
 let page='home',current=state.last,lab='count',quiz={i:0,answers:[],selected:null,finished:false};let searchTerm='',groupFilter='ทั้งหมด',lazyOps=[],lazyRan=false,rfmInput=[{invoice:'A01',q:2,p:50,day:0},{invoice:'A01',q:1,p:30,day:0},{invoice:'A02',q:3,p:40,day:2}],kVal=4,countRows=1000,countWorkers=4;
 function store(){try{localStorage.setItem('sparkLab:v1',JSON.stringify(state))}catch(e){}}
 function toggleTheme(){state.dark=!state.dark;applyTheme();store()}
-function applyTheme(){document.body.classList.toggle('dark',state.dark);document.getElementById('theme').textContent=state.dark?'☀':'☾'}
+function applyTheme() {
+  document.body.classList.toggle('dark',state.dark);
+  document.querySelector('meta[name="theme-color"]').content = state.dark ? '#161a23' : '#f8f7f2';
+  const theme = document.getElementById('theme');
+  theme.innerHTML = icon(state.dark?'sun':'moon');
+  theme.setAttribute('aria-label',state.dark?'ใช้ธีมสว่าง':'ใช้ธีมมืด');
+}
 function progress(){return Math.round(state.done.length/lessons.length*100)}
-function renderNav(){let active=page==='lesson'?'lessons':page;for(const id of ['sideNav','bottomNav'])document.getElementById(id).innerHTML=navs.map(([p,ic,t])=>`<button class="${active===p?'active':''}" onclick="go('${p}')" ${active===p?'aria-current="page"':''}><span aria-hidden="true">${ic}</span>${t}</button>`).join('');document.getElementById('sideProgress').innerHTML=`<small>ความคืบหน้าของคุณ</small><p><strong>${state.done.length} / ${lessons.length} บท</strong> <small>${progress()}%</small></p><div class="track"><i style="width:${progress()}%"></i></div>`;document.getElementById('crumb').textContent='พื้นที่เรียนรู้ / '+(page==='lesson'?lessons[current].title:navs.find(n=>n[0]===page)?.[2]||'ภาพรวม')}
-function go(p){page=p;render();window.scrollTo({top:0,behavior:'instant'})}
+function renderNav(){let active=page==='lesson'?'lessons':page;for(const id of ['sideNav','bottomNav'])document.getElementById(id).innerHTML=navs.map(([p,t])=>`<button class="${active===p?'active':''}" onclick="go('${p}')" ${active===p?'aria-current="page"':''}>${icon(p)}${t}</button>`).join('');document.getElementById('sideProgress').innerHTML=`<small>ความคืบหน้าของคุณ</small><p><strong>${state.done.length} / ${lessons.length} บท</strong> <small>${progress()}%</small></p><div class="track"><i style="width:${progress()}%"></i></div>`;document.getElementById('crumb').textContent='พื้นที่เรียนรู้ / '+(page==='lesson'?lessons[current].title:navs.find(n=>n[0]===page)?.[1]||'ภาพรวม')}
+function go(p) {
+  page=p;
+  window.scrollTo({top:0,behavior:'instant'});
+  render();
+  const app = document.getElementById('app');
+  app.focus({preventScroll:true});
+  app.classList.remove('enter');
+  void app.offsetWidth;
+  app.classList.add('enter');
+}
 function openLesson(i){current=i;state.last=i;store();go('lesson')}
 function openLab(p){lab=p;go('lab')}
-function markDone(){if(!state.done.includes(current)){state.done.push(current);store();toast('บันทึกบทเรียนที่เรียนจบแล้ว')}else{state.done=state.done.filter(i=>i!==current);store();toast('ยกเลิกสถานะเรียนจบ')}render()}
+let stopTracking = () => {};
+function trackReading() {
+  if (state.done.includes(current)) return;
+  const article = document.querySelector('.lesson-content');
+  const end = document.getElementById('readingStatus');
+  const start = article.firstElementChild;
+  const lessonIndex = current;
+  let sawStart = false;
+  let activeMs = 0;
+  let lastSample = null;
+  const sample = () => {
+    const now = performance.now();
+    const bounds = article.getBoundingClientRect();
+    const nav = document.getElementById('bottomNav');
+    const bottom = nav.offsetHeight ? nav.getBoundingClientRect().top : window.innerHeight;
+    if (document.hidden || bounds.bottom <= 0 || bounds.top >= bottom) {
+      lastSample = null;
+      return;
+    }
+    const heading = start.getBoundingClientRect();
+    sawStart ||= heading.top < bottom && heading.bottom > 0;
+    if (lastSample !== null) activeMs += Math.min(now-lastSample, 1000);
+    lastSample = now;
+    const marker = end.getBoundingClientRect();
+    if (sawStart && activeMs >= 8000 && marker.top < bottom && marker.bottom > 0) {
+      state.done.push(lessonIndex);
+      store();
+      stopTracking();
+      end.textContent = '✓ เรียนจบบทนี้แล้ว';
+      end.classList.add('done');
+      renderNav();
+    }
+  };
+  const timer = setInterval(sample, 400);
+  window.addEventListener('scroll', sample, {passive:true});
+  document.addEventListener('visibilitychange', sample);
+  stopTracking = () => {
+    clearInterval(timer);
+    window.removeEventListener('scroll', sample);
+    document.removeEventListener('visibilitychange', sample);
+    stopTracking = () => {};
+  };
+  sample();
+}
 let toastTimer;function toast(t){let el=document.getElementById('toast');el.textContent=t;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,2300)}
 async function copyCode(b){let s=b.closest('.codewrap').querySelector('code').textContent;try{await navigator.clipboard.writeText(s)}catch(e){let a=document.createElement('textarea');a.value=s;document.body.append(a);a.select();let ok=document.execCommand('copy');a.remove();if(!ok){toast('คัดลอกไม่ได้ กรุณาเลือกข้อความในโค้ด');return}}toast('คัดลอกโค้ดแล้ว')}
-function card(l,i){return `<button class="module" onclick="openLesson(${i})"><div class="modtop"><span class="num">${String(i+1).padStart(2,'0')}</span><span class="pill ${state.done.includes(i)?'done':''}">${state.done.includes(i)?'✓ เรียนจบ':l.group}</span></div><h3>${l.title}</h3><p>${l.desc}</p><div class="modfoot"><span>${l.time} · ${l.src}</span><span>→</span></div></button>`}
-function home(){let next=state.done.length===lessons.length?state.last:!state.done.includes(state.last)?state.last:lessons.findIndex((_,i)=>!state.done.includes(i));return `<section class="hero"><div><span class="eyebrow">DATA ENGINEERING / MACHINE LEARNING</span><h1>เรียนรู้ Spark<br>จากพื้นฐานสู่การใช้งานจริง</h1><p>ทำความเข้าใจ Apache Spark และ PySpark ผ่านบทเรียนภาษาไทย ตัวอย่างโค้ด กรณีศึกษาจริงจากเอกสาร และแบบจำลองที่ลองเล่นได้</p><div class="hero-actions"><button class="primary" onclick="openLesson(${next})">${state.done.length?'เรียนต่อ':'เริ่มเรียนบทแรก'} →</button><button onclick="go('lab')">สำรวจห้องทดลอง</button></div></div><svg class="graphic" viewBox="0 0 240 220" aria-label="แผนภาพการประมวลผลแบบกระจาย"><g fill="none" stroke="var(--line)" stroke-width="1.5"><circle cx="120" cy="110" r="99"/><circle cx="120" cy="110" r="78" stroke-dasharray="4 7"/><path d="M120 64v42M120 106H44v45M120 106v45M120 106h76v45" stroke="var(--accent)" stroke-width="2"/></g><rect x="79" y="25" width="82" height="39" rx="11" fill="var(--accent)"/><text x="120" y="50" text-anchor="middle" font-size="13" font-weight="700" fill="white">DRIVER</text>${[44,120,196].map((x,i)=>`<rect x="${x-27}" y="151" width="54" height="46" rx="9" fill="var(--paper)" stroke="var(--green)"/><text x="${x}" y="171" text-anchor="middle" font-size="10" fill="var(--green)" font-weight="bold">NODE ${i+1}</text><text x="${x}" y="185" text-anchor="middle" font-size="9" fill="var(--muted)">TASK</text>`).join('')}<circle cx="120" cy="106" r="6" fill="var(--accent)"/></svg></section><div class="stats"><div class="stat"><small>บทเรียนทั้งหมด</small><b>${lessons.length}</b><small>จาก PDF 2 ไฟล์</small></div><div class="stat"><small>เรียนจบแล้ว</small><b>${progress()}%</b><div class="track"><i style="width:${progress()}%"></i></div></div><div class="stat"><small>คะแนนดีที่สุด</small><b>${state.best}/${questions.length}</b><small>แบบทดสอบท้ายคอร์ส</small></div></div><div class="sectionhead"><div><h2>เส้นทางการเรียนรู้</h2><p>ค่อย ๆ เข้าใจแนวคิดและนำไปประยุกต์ใช้</p></div><button onclick="go('lessons')">ดูทั้งหมด</button></div><div class="modules">${lessons.slice(0,4).map(card).join('')}</div><div class="sectionhead"><div><h2>ฝึกฝนความเข้าใจ</h2><p>ลงมือทดลองโดยไม่ต้องติดตั้ง Spark</p></div></div><div class="modules"><button class="module" onclick="go('lab')"><div class="modtop"><span class="num">⚗</span><span class="pill">4 แบบจำลอง</span></div><h3>Interactive Lab</h3><p>Distributed Count, Lazy Evaluation, RFM และ K-Means</p></button><button class="module" onclick="go('quiz')"><div class="modtop"><span class="num">✓</span><span class="pill">${questions.length} ข้อ</span></div><h3>Knowledge Check</h3><p>แบบทดสอบพร้อมคำอธิบายทุกข้อ และย้อนกลับไปทบทวนบทเรียนได้</p></button></div>`}
+function card(l, i) {
+  const done = state.done.includes(i);
+  return `<button class="module" onclick="openLesson(${i})">
+    <span class="num">${String(i+1).padStart(2,'0')}</span>
+    <span class="module-copy"><strong>${l.title}</strong><span>${l.group} · ${l.time}${done?' · เรียนจบแล้ว':''}</span></span>
+    <span class="module-end ${done?'done':''}">${icon(done?'check':'arrow')}</span></button>`;
+}
+function clusterFigure() {
+  const chip = (x,y,fill) => `<rect x="${x}" y="${y}" width="7" height="7" rx="1.3" fill="${fill}"/>`;
+  const colors = ['#c1e9ff','#ffd28a','#ff967b'];
+  const chips = Array.from({length:12},(_,i)=>chip(25+i%4*10,50+Math.floor(i/4)*10,colors[Math.floor(i/4)])).join('');
+  const partitions = colors.map((color,i)=>{
+    const y=20+i*39;
+    return `<path class="route" d="M66 63H78Q84 63 88 ${(63+y)/2}T101 ${y+6}H112 M164 ${y+6}H178Q183 ${y+6} 189 ${(63+y)/2}T202 63H216"/>
+      <rect x="109" y="${y-5}" width="55" height="22" rx="5" fill="#303a52" stroke="#67738b"/>
+      ${[0,1,2,3].map(n=>chip(117+n*10,y+2,color)).join('')}`;
+  }).join('');
+  return `<figure class="diagram"><svg role="img" aria-label="ข้อมูล 12 แถว แบ่งเป็น 3 พาร์ทิชัน พาร์ทิชันละ 4 แถว แล้วรวมผลนับได้ 12" viewBox="0 0 280 145">
+    <g fill="none" stroke="#97a5ba" stroke-width="1.4">${partitions}</g>${chips}
+    <rect x="216" y="46" width="43" height="35" rx="5" fill="#d8eba8"/>
+    <text x="237" y="69" fill="#202a21" font-size="19" font-weight="700">12</text>
+    <g fill="#c7d1e1" font-size="12"><text x="44" y="136">Input</text><text x="136" y="136">Partitions</text><text x="237" y="136">count()</text></g>
+    </svg></figure>`;
+}
+function home() {
+  const allDone = state.done.length===lessons.length;
+  const next = allDone || !state.done.includes(state.last) ? state.last : lessons.findIndex((_,i)=>!state.done.includes(i));
+  return `<section class="cover">
+    <div class="cover-main"><div class="cover-copy"><span class="course-meta">หลักสูตร · ${lessons.length} บท</span>
+    <h1>Apache Spark<span>กับ PySpark</span></h1>
+    <p>จากการแบ่งงานบนคลัสเตอร์ สู่การวิเคราะห์ข้อมูลด้วย Python</p>
+    <button class="start" onclick="openLesson(${next})">${allDone?'ทบทวน':state.done.length||state.last>0?'เรียนต่อ':'เริ่มเรียน'}บทที่ ${next+1} ${icon('arrow')}</button></div>${clusterFigure()}</div>
+    <div class="cover-progress"><span>เรียนจบแล้ว <b>${state.done.length} / ${lessons.length} บท</b></span><div class="track"><i style="width:${progress()}%"></i></div></div>
+    </section>
+    <div class="sectionhead"><h2>บทเรียนพื้นฐาน</h2><button class="textbtn" onclick="go('lessons')">ดูทั้ง ${lessons.length} บท ${icon('arrow')}</button></div>
+    <div class="modules">${lessons.slice(0,4).map(card).join('')}</div>
+    <div class="sectionhead"><h2>ลองใช้สิ่งที่เรียน</h2></div>
+    <div class="practice">${[['lab','ห้องทดลอง Spark','4 แบบจำลอง · ปรับค่าแล้วดูผล'],['quiz','ทดสอบความเข้าใจ',`${questions.length} ข้อ · คะแนนดีที่สุด ${state.best}/${questions.length}`]].map(([p,title,detail])=>`<button onclick="go('${p}')">${icon(p)}<span class="module-copy"><strong>${title}</strong><span>${detail}</span></span>${icon('arrow')}</button>`).join('')}</div>`;
+}
+
 function lessonsPage(){return `<span class="eyebrow">CURRICULUM</span><h1>บทเรียนทั้งหมด</h1><p class="muted">${lessons.length} บท · เรียนตามลำดับหรือเลือกหัวข้อได้เอง</p><input type="search" class="search" id="search" aria-label="ค้นหาบทเรียน" placeholder="ค้นหาหัวข้อ เช่น RFM, SQL, Shuffle…" value="${esc(searchTerm)}" oninput="searchTerm=this.value;renderLessonGrid()"><div class="labtabs" id="filters">${['ทั้งหมด','พื้นฐาน','ใช้งานจริง','กรณีศึกษา','สรุป'].map(g=>`<button class="${g===groupFilter?'selected':''}" onclick="groupFilter='${g}';renderLessonGrid();renderFilters()">${g}</button>`).join('')}</div><div id="lessonGrid" class="modules"></div>`}
 function renderFilters(){document.querySelectorAll('#filters button').forEach(b=>b.classList.toggle('selected',b.textContent===groupFilter))}
 function renderLessonGrid(){let q=searchTerm.trim().toLowerCase();let arr=lessons.map((l,i)=>({l,i})).filter(({l})=>(groupFilter==='ทั้งหมด'||l.group===groupFilter)&&`${l.title} ${l.desc} ${l.body.replace(/<[^>]*>/g,' ')}`.toLowerCase().includes(q));document.getElementById('lessonGrid').innerHTML=arr.length?arr.map(({l,i})=>card(l,i)).join(''):'<div class="empty">ไม่พบบทเรียนที่ตรงกับการค้นหา</div>'}
 function fmt(t){return `${String(Math.floor(t/60)).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`}
-function lessonPage(){let l=lessons[current];return `<button onclick="go('lessons')">← บทเรียนทั้งหมด</button><div style="margin-top:20px" class="lesson-top"><span class="eyebrow" style="margin:0">LESSON ${String(current+1).padStart(2,'0')} / ${lessons.length}</span><span class="pill">${l.group}</span><span class="pill">${l.time}</span>${state.done.includes(current)?'<span class="pill done">✓ เรียนจบแล้ว</span>':''}</div><h1 class="lesson-title">${l.title}</h1><p class="lesson-intro">${l.desc}</p><div class="progress-row"><div class="track"><i style="width:${(current+1)/lessons.length*100}%"></i></div><small class="nowrap">บท ${current+1}/${lessons.length}</small></div><div class="lesson-layout"><article class="panel lesson-content">${l.body}<div class="source" style="margin-top:25px"><small>อ้างอิง: ${l.src==='PDF'?`<a href="${sources.pdf}" target="_blank" rel="noopener">PDF PySpark</a>`:l.src==='Transcript'?`<a href="${sources.transcript}" target="_blank" rel="noopener">Transcript</a>`:`<a href="${sources.pdf}" target="_blank" rel="noopener">PDF PySpark</a> · <a href="${sources.transcript}" target="_blank" rel="noopener">Transcript</a>`}${l.ts!==null?` · <a href="${sources.video}&t=${l.ts}s" target="_blank" rel="noopener">วิดีโอ ${fmt(l.ts)}</a>`:''}</small></div></article></div><div class="lesson-footer"><button ${current===0?'disabled':''} onclick="openLesson(${current-1})">← บทก่อนหน้า</button><button onclick="markDone()" class="${state.done.includes(current)?'':'primary'}">${state.done.includes(current)?'✓ เรียนจบแล้ว (ยกเลิก)':'✓ ทำเครื่องหมายว่าเรียนจบ'}</button><button onclick="${current===lessons.length-1?"go('quiz')":`openLesson(${current+1})`}">${current===lessons.length-1?'ทำแบบทดสอบ':'บทถัดไป'} →</button></div>`}
+function lessonPage(){let l=lessons[current];return `<button onclick="go('lessons')">← บทเรียนทั้งหมด</button><div style="margin-top:20px" class="lesson-top"><span class="eyebrow" style="margin:0">LESSON ${String(current+1).padStart(2,'0')} / ${lessons.length}</span><span class="pill">${l.group}</span><span class="pill">${l.time}</span></div><h1 class="lesson-title">${l.title}</h1><p class="lesson-intro">${l.desc}</p><div class="progress-row"><div class="track"><i style="width:${(current+1)/lessons.length*100}%"></i></div><small class="nowrap">บท ${current+1}/${lessons.length}</small></div><div class="lesson-layout"><article class="panel lesson-content">${l.body}<div class="source" style="margin-top:25px"><small>อ้างอิง: ${l.src==='PDF'?`<a href="${sources.pdf}" target="_blank" rel="noopener">PDF PySpark</a>`:l.src==='Transcript'?`<a href="${sources.transcript}" target="_blank" rel="noopener">Transcript</a>`:`<a href="${sources.pdf}" target="_blank" rel="noopener">PDF PySpark</a> · <a href="${sources.transcript}" target="_blank" rel="noopener">Transcript</a>`}${l.ts!==null?` · <a href="${sources.video}&t=${l.ts}s" target="_blank" rel="noopener">วิดีโอ ${fmt(l.ts)}</a>`:''}</small></div><p id="readingStatus" role="status" class="reading-status ${state.done.includes(current)?'done':''}">${state.done.includes(current)?'✓ เรียนจบบทนี้แล้ว':'ระบบจะบันทึกเมื่ออ่านถึงท้ายบท'}</p></article></div><div class="lesson-footer"><button ${current===0?'disabled':''} onclick="openLesson(${current-1})">← บทก่อนหน้า</button><button class="primary" onclick="${current===lessons.length-1?"go('quiz')":`openLesson(${current+1})`}">${current===lessons.length-1?'ทำแบบทดสอบ':'บทถัดไป'} →</button></div>`}
 function quizPage(){if(quiz.finished){let score=quiz.answers.reduce((s,x,i)=>s+(x===questions[i][2]),0);return `<span class="eyebrow">KNOWLEDGE CHECK / RESULT</span><h1>ผลการทดสอบ</h1><div class="panel" style="margin-top:18px"><small>คะแนนของคุณ</small><h1 style="color:var(--green);font-size:56px">${score}/${questions.length}</h1><p>${Math.round(score/questions.length*100)}% · คะแนนดีที่สุด ${state.best}/${questions.length}</p><div class="track"><i style="width:${score/questions.length*100}%"></i></div><p>${score===questions.length?'ตอบถูกครบทุกข้อ!': 'ทบทวนคำถามที่ตอบผิดเพื่อเสริมความเข้าใจ'}</p><button class="primary" onclick="resetQuiz()">ทำแบบทดสอบอีกครั้ง</button> <button onclick="go('lessons')">กลับไปเรียน</button></div><div class="sectionhead"><h2>ทบทวนคำตอบ</h2></div>${questions.map((q,i)=>`<div class="panel" style="margin-bottom:9px"><span class="pill ${quiz.answers[i]===q[2]?'done':''}">${quiz.answers[i]===q[2]?'✓ ถูก':'✕ ผิด'}</span><h3>${i+1}. ${q[0]}</h3><p class="muted">คำตอบคุณ: ${q[1][quiz.answers[i]]}</p><p>คำตอบที่ถูก: <strong>${q[1][q[2]]}</strong> — ${q[3]}</p><button onclick="openLesson(${q[4]})">ทบทวนบทที่ ${q[4]+1} →</button></div>`).join('')}`}
 let q=questions[quiz.i],answered=quiz.selected!==null,correct=quiz.selected===q[2];return `<span class="eyebrow">KNOWLEDGE CHECK</span><h1>ทดสอบความเข้าใจ</h1><p class="muted">${questions.length} ข้อ · ตอบแล้วดูเฉลยและคำอธิบายได้ทันที</p><section class="panel" style="margin-top:17px"><div class="quiz-meta"><small>ข้อ ${quiz.i+1} / ${questions.length}</small><small>ถูก ${quiz.answers.reduce((s,x,i)=>s+(x===questions[i][2]),0)} ข้อ</small></div><div class="track"><i style="width:${(quiz.i+(answered?1:0))/questions.length*100}%"></i></div><h2 style="margin:20px 0">${q[0]}</h2>${q[1].map((o,i)=>`<button class="quiz-option ${answered?(i===q[2]?'right':i===quiz.selected?'wrong':''):''}" ${answered?'disabled':''} onclick="answer(${i})">${['A','B','C','D'][i]}. ${o}</button>`).join('')}${answered?`<div class="quizfeedback"><strong style="color:${correct?'var(--green)':'var(--accent)'}">${correct?'✓ ถูกต้อง':'ยังไม่ถูกต้อง'}</strong><p>${q[3]}</p><button onclick="openLesson(${q[4]})">ทบทวนบทที่ ${q[4]+1}</button></div><div style="margin-top:15px;text-align:right"><button class="primary" onclick="nextQuiz()">${quiz.i===questions.length-1?'ดูผลคะแนน':'ข้อถัดไป'} →</button></div>`:''}</section><p class="mini muted">สามารถออกไปทบทวนบทเรียนแล้วกลับมาทำข้อเดิมได้ในระหว่างที่เปิดแอป</p>`}
 function answer(i){if(quiz.selected!==null)return;quiz.selected=i;quiz.answers[quiz.i]=i;render()}
@@ -90,7 +401,18 @@ const colors=['#d66a3a','#2476b8','#2b9671','#9364cf','#bb8a18','#bc588d','#477e
 function km(k){let centers=[pts[0].slice()];while(centers.length<k){let p=pts.reduce((best,x)=>Math.min(...centers.map(c=>dist(x,c)))>Math.min(...centers.map(c=>dist(best,c)))?x:best,pts[0]);centers.push(p.slice())}let ids=[],it=0;for(;it<100;it++){let n=pts.map(p=>centers.reduce((b,c,i)=>dist(p,c)<dist(p,centers[b])?i:b,0));if(n.every((x,i)=>x===ids[i]))break;ids=n;centers=centers.map((c,i)=>{let g=pts.filter((_,j)=>ids[j]===i);return g.length?[g.reduce((s,p)=>s+p[0],0)/g.length,g.reduce((s,p)=>s+p[1],0)/g.length]:c})}return {centers,ids,cost:pts.reduce((s,p,i)=>s+dist(p,centers[ids[i]]),0),it}}
 function updateK(){document.getElementById('kLabel').textContent=kVal;let m=km(kVal),X=x=>38+x*42,Y=y=>278-y*25;document.getElementById('clusterPlot').innerHTML=`<path d="M38 22V278H460" fill="none" stroke="var(--muted)" opacity=".6"/>${[0,2,4,6,8,10].map(x=>`<path d="M${X(x)} 22V278 M38 ${Y(x)}H460" stroke="var(--line)"/><text x="${X(x)}" y="295" font-size="10" fill="var(--muted)" text-anchor="middle">${x}</text><text x="30" y="${Y(x)+3}" font-size="10" fill="var(--muted)" text-anchor="end">${x}</text>`).join('')}${pts.map((p,i)=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="5.4" fill="${colors[m.ids[i]]}"/>`).join('')}${m.centers.map((p,i)=>`<path d="M${X(p[0])-7} ${Y(p[1])-7}l14 14m-14 0l14 -14" stroke="var(--ink)" stroke-width="3.5"/><circle cx="${X(p[0])}" cy="${Y(p[1])}" r="11" fill="none" stroke="${colors[i]}" stroke-width="2"/>`).join('')}`;document.getElementById('kResult').innerHTML=`<strong>K = ${kVal} · WSSSE = ${m.cost.toFixed(2)}</strong><br>อัปเดตจุดศูนย์กลาง ${m.it} รอบ · ${m.centers.map((_,i)=>`กลุ่ม ${i+1}: ${m.ids.filter(x=>x===i).length} จุด`).join(' · ')}`;let data=Array.from({length:7},(_,i)=>km(i+2).cost),max=Math.max(...data)*1.05,xx=i=>40+i*69,yy=v=>143-v/max*122;document.getElementById('elbowPlot').innerHTML=`<path d="M40 12V143H468" stroke="var(--muted)" fill="none"/>${[0,.5,1].map(x=>`<path d="M40 ${yy(max*x)}H468" stroke="var(--line)"/><text x="34" y="${yy(max*x)+4}" text-anchor="end" font-size="10" fill="var(--muted)">${(max*x).toFixed(0)}</text>`).join('')}<polyline points="${data.map((v,i)=>`${xx(i)},${yy(v)}`).join(' ')}" stroke="var(--accent)" stroke-width="2.5" fill="none"/>${data.map((v,i)=>`<circle cx="${xx(i)}" cy="${yy(v)}" r="${i+2===kVal?6:3.5}" fill="${i+2===kVal?'var(--green)':'var(--accent)'}"/><text x="${xx(i)}" y="160" font-size="11" text-anchor="middle" fill="var(--muted)">${i+2}</text>`).join('')}<text x="254" y="176" font-size="10" text-anchor="middle" fill="var(--muted)">K</text>`}
 const timestamps=[[244,'Spark Ecosystem'],[368,'Distributed Computing'],[510,'Spark Architecture'],[657,'Job, Stage, Task และ Shuffle'],[789,'Databricks Notebook'],[1202,'RDD และ DataFrame'],[1517,'อ่านข้อมูล CSV'],[1782,'Distributed Count และ Spark UI'],[2166,'Transformation และ Action'],[2238,'Lazy Evaluation'],[2349,'Catalyst Optimizer'],[2652,'Spark SQL'],[2767,'การสร้างกราฟ'],[3097,'Pandas vs Spark'],[3215,'Optimization'],[3327,'ML Integration']];
-function sourcesPage(){return `<span class="eyebrow">REFERENCES</span><h1>แหล่งข้อมูลและทบทวน</h1><p class="muted">เนื้อหาสังเคราะห์จาก PDF ทั้งสองไฟล์ที่ผู้เรียนส่งมา</p><section class="panel" style="margin-top:18px"><div class="source"><h3>01 · Py_Spark_e_learning_a14168f8d6_copy.pdf</h3><p>การใช้งาน PySpark และกรณีศึกษา Customer Segmentation: RFM, Standardization, K-Means</p><a href="${sources.pdf}" target="_blank" rel="noopener">เปิด PDF ต้นฉบับ ↗</a></div><div class="source"><h3>02 · Transcript of Workshop Part 4 – Intro to Apache Spark</h3><p>ถอดเสียงตั้งแต่ 00:00 ถึง 58:02 ครอบคลุม Architecture, DataFrame, Lazy Evaluation, Spark SQL และ COVID-19</p><a href="${sources.transcript}" target="_blank" rel="noopener">เปิด Transcript ↗</a></div><div class="source"><h3>03 · Workshop Part 4: Intro to Apache Spark</h3><p>วิดีโอต้นฉบับ เนื้อหาในแอปอ้างจาก Transcript ไม่ได้ตรวจภาพวิดีโอโดยตรง</p><a href="${sources.video}" target="_blank" rel="noopener">เปิด YouTube ↗</a></div></section><div class="sectionhead"><h2>ย้อนดูช่วงสำคัญ</h2></div><section class="panel timeline">${timestamps.map(([t,n])=>`<a href="${sources.video}&t=${t}s" target="_blank" rel="noopener"><strong>${fmt(t)}</strong> · ${n} ↗</a>`).join('')}</section><div class="sectionhead"><h2>ข้อจำกัดและการปรับแก้</h2></div><section class="panel"><p>บทเรียนนี้ปรับตัวอย่าง RFM ให้รวมข้อมูลจากธุรกรรมทั้งหมด แก้การประเมิน Elbow และเพิ่มการคำนวณ Silhouette ตัวอย่าง COVID-19 เลือกแถวล่าสุดและแยกรัฐเพื่อป้องกันชื่อเขตซ้ำ</p><p>ยังไม่ได้ฝึกโมเดลใหม่ด้วยข้อมูลต้นฉบับ ตัวเลขผลการแบ่งกลุ่มเป็นผลที่เอกสารรายงาน ส่วน Lab ใช้ข้อมูลจำลองและ JavaScript ตัวอย่าง Python ต้องรันในสภาพแวดล้อม PySpark จริง</p><p>ความคืบหน้าและคะแนนดีที่สุดเก็บใน localStorage ของเบราว์เซอร์ หากเปิดในแอปที่ปิดกั้นการบันทึกหรือเปลี่ยนเครื่อง ข้อมูลอาจไม่คงอยู่ ไม่ต้องล็อกอินและไม่ส่งข้อมูลการเรียนออกไป</p><button onclick="if(confirm('ล้างความคืบหน้าและคะแนนทั้งหมดหรือไม่?')){state.done=[];state.best=0;state.last=0;quiz={i:0,answers:[],selected:null,finished:false};store();go('home');toast('ล้างความคืบหน้าแล้ว')}">ล้างความคืบหน้า</button></section>`}
-function render(){renderNav();let views={home,lessons:lessonsPage,lesson:lessonPage,quiz:quizPage,lab:labPage,sources:sourcesPage};document.getElementById('app').innerHTML=views[page]();if(page==='lessons')renderLessonGrid();if(page==='lab')renderLab()}
+function sourcesPage(){return `<span class="eyebrow">REFERENCES</span><h1>แหล่งข้อมูลและทบทวน</h1><p class="muted">เอกสาร PySpark บทถอดเสียง และวิดีโอประกอบแต่ละหัวข้อ</p><section class="panel" style="margin-top:18px"><div class="source"><h3>01 · Py_Spark_e_learning_a14168f8d6_copy.pdf</h3><p>การใช้งาน PySpark และกรณีศึกษา Customer Segmentation: RFM, Standardization, K-Means</p><a href="${sources.pdf}" target="_blank" rel="noopener">เปิด PDF ต้นฉบับ ↗</a></div><div class="source"><h3>02 · Transcript of Workshop Part 4 – Intro to Apache Spark</h3><p>ถอดเสียงตั้งแต่ 00:00 ถึง 58:02 ครอบคลุม Architecture, DataFrame, Lazy Evaluation, Spark SQL และ COVID-19</p><a href="${sources.transcript}" target="_blank" rel="noopener">เปิด Transcript ↗</a></div><div class="source"><h3>03 · Workshop Part 4: Intro to Apache Spark</h3><p>วิดีโอต้นฉบับ เนื้อหาในแอปอ้างจาก Transcript ไม่ได้ตรวจภาพวิดีโอโดยตรง</p><a href="${sources.video}" target="_blank" rel="noopener">เปิด YouTube ↗</a></div></section><div class="sectionhead"><h2>ย้อนดูช่วงสำคัญ</h2></div><section class="panel timeline">${timestamps.map(([t,n])=>`<a href="${sources.video}&t=${t}s" target="_blank" rel="noopener"><strong>${fmt(t)}</strong> · ${n} ↗</a>`).join('')}</section><div class="sectionhead"><h2>ข้อจำกัดและการปรับแก้</h2></div><section class="panel"><p>บทเรียนนี้ปรับตัวอย่าง RFM ให้รวมข้อมูลจากธุรกรรมทั้งหมด แก้การประเมิน Elbow และเพิ่มการคำนวณ Silhouette ตัวอย่าง COVID-19 เลือกแถวล่าสุดและแยกรัฐเพื่อป้องกันชื่อเขตซ้ำ</p><p>ยังไม่ได้ฝึกโมเดลใหม่ด้วยข้อมูลต้นฉบับ ตัวเลขผลการแบ่งกลุ่มเป็นผลที่เอกสารรายงาน ส่วน Lab ใช้ข้อมูลจำลองและ JavaScript ตัวอย่าง Python ต้องรันในสภาพแวดล้อม PySpark จริง</p><p>ความคืบหน้าและคะแนนดีที่สุดเก็บใน localStorage ของเบราว์เซอร์ หากเปิดในแอปที่ปิดกั้นการบันทึกหรือเปลี่ยนเครื่อง ข้อมูลอาจไม่คงอยู่ ไม่ต้องล็อกอินและไม่ส่งข้อมูลการเรียนออกไป</p><button onclick="if(confirm('ล้างความคืบหน้าและคะแนนทั้งหมดหรือไม่?')){state.done=[];state.best=0;state.last=0;quiz={i:0,answers:[],selected:null,finished:false};store();go('home');toast('ล้างความคืบหน้าแล้ว')}">ล้างความคืบหน้า</button></section>`}
+function render() {
+  stopTracking();
+  renderNav();
+  const views = {home,lessons:lessonsPage,lesson:lessonPage,quiz:quizPage,lab:labPage,sources:sourcesPage};
+  const app = document.getElementById('app');
+  app.dataset.page = page;
+  app.innerHTML = views[page]();
+  if (page==='lessons') renderLessonGrid();
+  if (page==='lab') renderLab();
+  if (page==='lesson') trackReading();
+}
+document.querySelectorAll('.brand-icon').forEach(el=>el.innerHTML=icon('spark'));
 applyTheme();render();
 </script></body></html>
